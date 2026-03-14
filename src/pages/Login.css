@@ -1,0 +1,76 @@
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: radial-gradient(circle at 10% 20%, #fff6e7 0%, #f8fafc 45%, #eef2ff 100%);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.12);
+  border: 1px solid #e2e8f0;
+}
+
+.login-brand {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.login-brand img {
+  width: 190px;
+  max-width: 100%;
+}
+
+.login-title {
+  margin: 0;
+  text-align: center;
+  color: #0f172a;
+  font-size: 1.5rem;
+}
+
+.login-subtitle {
+  margin: 0.6rem 0 1.5rem;
+  text-align: center;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.oauth-login-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.oauth-login-btn:hover {
+  border-color: #94a3b8;
+  background: #f8fafc;
+}
+
+.oauth-login-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.login-note {
+  margin-top: 1.2rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #64748b;
+}

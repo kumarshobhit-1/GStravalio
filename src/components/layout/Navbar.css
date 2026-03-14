@@ -1,0 +1,338 @@
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 78px !important;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    z-index: 1000;
+    transition: all 0.3s ease;
+    background: linear-gradient(to right, #043927, #064E3B, #043927);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.navbar.scrolled {
+    background: rgba(4, 57, 39, 0.98);
+    backdrop-filter: blur(10px);
+    height: 78px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.navbar-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    height: 78px !important;
+}
+
+.navbar-inner {
+    height: 78px !important;
+    display: flex;
+    align-items: center;
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+.site-logo {
+    height: 58px !important;
+    width: auto !important;
+    max-height: none !important;
+    object-fit: contain;
+    display: block;
+}
+
+.navbar img {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    max-height: none !important;
+}
+
+.desktop-menu {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 28px;
+    height: 100%;
+}
+
+.nav-link {
+    font-size: 16px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background-color: var(--color-saffron);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateX(-50%);
+}
+
+.nav-link:hover {
+    color: var(--color-saffron);
+}
+
+.nav-link:hover::after {
+    width: 100%;
+}
+
+.nav-link.active {
+    color: var(--color-saffron) !important;
+}
+
+.nav-link.active::after {
+    width: 80%;
+}
+
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 100%;
+}
+
+/* Specific Marketplace Header Buttons */
+.nav-btn {
+    height: 38px !important;
+    border-radius: 8px !important;
+    font-size: 0.85rem !important;
+    padding: 0 1.25rem !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.btn-call {
+    background-color: var(--color-saffron) !important;
+    color: var(--color-charcoal) !important;
+}
+
+.btn-vendor-outline {
+    background-color: transparent !important;
+    border: 1.5px solid #10B981 !important;
+    color: #10B981 !important;
+}
+
+.btn-vendor-outline:hover {
+    background-color: #10B981 !important;
+    color: white !important;
+}
+
+.btn-login-dark {
+    background-color: #0F172A !important;
+    color: white !important;
+}
+
+.btn-login-dark:hover {
+    background-color: #1E293B !important;
+}
+
+.admin-icon-btn {
+    width: 38px !important;
+    min-width: 38px;
+    padding: 0 !important;
+}
+
+.mobile-menu-btn {
+    display: none;
+    background: none;
+    color: var(--color-white);
+    padding: 0.5rem;
+}
+
+.mobile-menu-btn:hover {
+    transform: scale(1.1);
+}
+
+.mobile-menu {
+    position: fixed;
+    top: 78px;
+    left: 0;
+    right: 0;
+    background-color: #043927;
+    padding: 2rem;
+    flex-direction: column;
+    gap: 1.5rem;
+    display: none;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+}
+
+.mobile-menu.open {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.mobile-nav-link {
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.mobile-nav-link.active {
+    color: var(--color-saffron);
+}
+
+@media (max-width: 1200px) {
+    .navbar-container {
+        grid-template-columns: auto 1fr auto;
+    }
+
+    .desktop-menu {
+        gap: 1.25rem;
+    }
+}
+
+@media (max-width: 1360px) {
+    .desktop-menu {
+        gap: 1rem;
+    }
+
+    .navbar-actions {
+        gap: 0.6rem;
+    }
+
+    .nav-btn {
+        padding: 0 0.9rem !important;
+        font-size: 0.8rem !important;
+    }
+
+    .hide-admin-compact {
+        display: none !important;
+    }
+}
+
+@media (max-width: 1080px) {
+    .hide-tablet {
+        display: none !important;
+    }
+}
+
+@media (max-width: 1024px) {
+
+    .desktop-menu,
+    .hide-mobile {
+        display: none !important;
+    }
+
+    .navbar-container {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .mobile-menu-btn {
+        display: block;
+    }
+}
+
+.full-width {
+    width: 100%;
+}
+
+/* Profile avatar dropdown */
+.nav-profile-wrapper {
+    position: relative;
+}
+
+.nav-profile-trigger {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.5);
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-profile-trigger:hover {
+    border-color: var(--color-saffron);
+}
+
+.nav-profile-avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.nav-profile-initial {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0F172A;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.nav-profile-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    min-width: 200px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    z-index: 2000;
+    padding: 0.5rem;
+    animation: navDropIn 0.15s ease;
+}
+
+@keyframes navDropIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.nav-profile-dropdown-email {
+    padding: 0.5rem 0.65rem;
+    font-size: 0.8rem;
+    color: #64748b;
+    border-bottom: 1px solid #f1f5f9;
+    margin-bottom: 0.25rem;
+    word-break: break-all;
+}
+
+.nav-profile-dropdown-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: none;
+    background: transparent;
+    padding: 0.55rem 0.65rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #0f172a;
+    cursor: pointer;
+}
+
+.nav-profile-dropdown-btn:hover {
+    background: #f1f5f9;
+}

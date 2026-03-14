@@ -1,0 +1,14 @@
+/* Bike Rental — overrides on shared rental styles */
+@import './CarRental.css';
+
+.bike-hero-bg {
+    background: linear-gradient(160deg, #1a1a2e 0%, #16213e 40%, #0a2f24 100%);
+}
+
+.bike-visual-box {
+    background: linear-gradient(135deg, #1a1a2e, #16213e) !important;
+}
+
+.bike-cta-bg {
+    background: linear-gradient(135deg, #1a1a2e, #16213e) !important;
+}

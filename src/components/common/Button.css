@@ -1,0 +1,72 @@
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--border-radius-md);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-family: var(--font-primary);
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+}
+
+.btn-primary {
+    background-color: var(--color-deep-blue);
+    color: var(--color-white);
+}
+
+.btn-primary:hover {
+    background-color: #043927;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-secondary {
+    background-color: transparent;
+    border-color: var(--color-deep-blue);
+    color: var(--color-deep-blue);
+}
+
+.btn-secondary:hover {
+    background-color: var(--color-deep-blue);
+    color: var(--color-white);
+    transform: translateY(-2px);
+}
+
+.btn-saffron {
+    background-color: var(--color-saffron);
+    color: var(--color-charcoal);
+    /* Changed to charcoal for better contrast on saffron */
+}
+
+.btn-saffron:hover {
+    background-color: #e68d00;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-outline-white {
+    background-color: transparent;
+    border-color: var(--color-white);
+    color: var(--color-white);
+}
+
+.btn-outline-white:hover {
+    background-color: var(--color-white);
+    color: var(--color-deep-blue);
+}
+
+.btn-md {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+}
+
+.btn-lg {
+    padding: 1rem 2rem;
+    font-size: 1.125rem;
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}

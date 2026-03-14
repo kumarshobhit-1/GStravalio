@@ -1,0 +1,196 @@
+/* ─── Review Section ────────────────────────────────────── */
+.review-section {
+    padding: 4rem 0;
+    background: linear-gradient(180deg, #f9fafb 0%, #fff 100%);
+}
+
+/* Trust Badges */
+.review-trust-badges {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+}
+
+.trust-badge-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-charcoal);
+    background: #fff;
+    padding: 0.6rem 1.2rem;
+    border-radius: 2rem;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.trust-badge-icon {
+    font-size: 1rem;
+}
+
+/* Header */
+.review-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.review-header h2 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--color-charcoal);
+    margin-bottom: 1rem;
+}
+
+.review-summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.review-avg-rating {
+    display: flex;
+    align-items: baseline;
+    gap: 0.2rem;
+}
+
+.review-avg-number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--color-saffron);
+}
+
+.review-avg-label {
+    font-size: 1rem;
+    color: var(--color-gray-500);
+    font-weight: 600;
+}
+
+.review-count {
+    font-size: 0.85rem;
+    color: var(--color-gray-500);
+}
+
+.review-seo-line {
+    font-size: 0.88rem;
+    color: var(--color-gray-500);
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+/* Star Rating */
+.star-rating {
+    display: flex;
+    gap: 2px;
+}
+
+/* Review Cards */
+.review-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.25rem;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.review-card {
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: box-shadow 0.2s;
+}
+
+.review-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.review-card-top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.review-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-saffron), #fbbf24);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.review-name {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--color-charcoal);
+}
+
+.review-date {
+    font-size: 0.75rem;
+    color: var(--color-gray-500);
+}
+
+.review-card-stars {
+    margin-left: auto;
+}
+
+.review-comment {
+    font-size: 0.87rem;
+    line-height: 1.7;
+    color: var(--color-gray-500);
+    margin: 0;
+}
+
+/* Show More */
+.review-show-more {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 1.5rem auto 0;
+    background: none;
+    border: 1px solid var(--color-saffron);
+    color: var(--color-saffron);
+    padding: 0.6rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.review-show-more:hover {
+    background: var(--color-saffron);
+    color: #fff;
+}
+
+@media (max-width: 768px) {
+    .review-trust-badges {
+        gap: 0.75rem;
+    }
+
+    .trust-badge-item {
+        font-size: 0.78rem;
+        padding: 0.4rem 0.8rem;
+    }
+
+    .review-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .review-header h2 {
+        font-size: 1.4rem;
+    }
+}

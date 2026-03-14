@@ -1,0 +1,6 @@
+export { vehicleService } from './vehicleService'
+export { bookingService } from './bookingService'
+export { blogService } from './blogService'
+export { vendorService } from './vendorService'
+export { submitForm, getEnquiries } from './formService'
+export { submitReview, getReviews } from './reviewService'

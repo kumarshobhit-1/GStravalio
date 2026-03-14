@@ -1,0 +1,112 @@
+.faq-page {
+    padding-top: var(--header-height);
+    min-height: 100vh;
+}
+
+.faq-hero {
+    background: linear-gradient(135deg, var(--color-deep-blue) 0%, #0a2f24 100%);
+    padding: 4rem 0;
+    text-align: center;
+}
+
+.faq-hero h1 {
+    color: #fff;
+    font-size: 2.4rem;
+}
+
+.faq-hero p {
+    color: rgba(255, 255, 255, 0.7);
+    margin-top: 0.5rem;
+}
+
+.faq-content {
+    padding: 4rem 0;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.faq-category-title {
+    font-size: 1.2rem;
+    color: var(--color-deep-blue);
+    font-weight: 700;
+    margin-bottom: 1rem;
+    margin-top: 2.5rem;
+    padding-left: 0.5rem;
+    border-left: 3px solid var(--color-saffron);
+}
+
+.faq-category-title:first-child {
+    margin-top: 0;
+}
+
+.faq-item {
+    background: #fff;
+    border-radius: var(--border-radius-md);
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+}
+
+.faq-question {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--font-primary);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-charcoal);
+    transition: color 0.2s ease;
+}
+
+.faq-question:hover {
+    color: var(--color-deep-blue);
+}
+
+.faq-question svg {
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+    color: var(--color-saffron);
+}
+
+.faq-question.open svg {
+    transform: rotate(180deg);
+}
+
+.faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.35s ease;
+}
+
+.faq-answer.open {
+    max-height: 300px;
+}
+
+.faq-answer-inner {
+    padding: 0 1.5rem 1.25rem;
+    font-size: 0.9rem;
+    color: var(--color-gray-500);
+    line-height: 1.7;
+}
+
+.faq-cta {
+    text-align: center;
+    padding: 3rem 0 5rem;
+}
+
+.faq-cta h3 {
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+}
+
+.faq-cta p {
+    color: var(--color-gray-500);
+    margin-bottom: 1.25rem;
+}

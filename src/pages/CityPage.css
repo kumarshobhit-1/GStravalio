@@ -1,0 +1,417 @@
+.city-page {
+    padding-top: var(--header-height);
+    min-height: 100vh;
+}
+
+/* City Hero */
+.city-hero {
+    background: linear-gradient(135deg, var(--color-deep-blue) 0%, #0a2f24 100%);
+    padding: 4rem 0 3rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.city-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 20% 50%, rgba(255, 157, 0, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 30%, rgba(14, 165, 233, 0.08) 0%, transparent 40%);
+}
+
+.city-hero-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+}
+
+.city-hero-content .city-label {
+    display: inline-block;
+    padding: 0.4rem 1.2rem;
+    background: rgba(255, 157, 0, 0.15);
+    border-radius: var(--border-radius-xl);
+    color: var(--color-saffron);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+}
+
+.city-hero-content h1 {
+    color: #fff;
+    font-size: 2.4rem;
+    margin-bottom: 0.75rem;
+}
+
+.city-hero-content p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 1.05rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.city-stats {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    margin-top: 2rem;
+}
+
+.city-stat {
+    text-align: center;
+}
+
+.city-stat .stat-value {
+    font-family: var(--font-primary);
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--color-saffron);
+}
+
+.city-stat .stat-label {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 0.2rem;
+}
+
+/* Services Available */
+.city-services {
+    padding: 4rem 0;
+}
+
+.city-section-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.city-section-header h2 {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+}
+
+.city-section-header p {
+    color: var(--color-gray-500);
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.city-services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+.city-service-card {
+    background: #fff;
+    border-radius: var(--border-radius-lg);
+    padding: 2rem;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--color-gray-100);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.city-service-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.city-service-card .service-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--border-radius-md);
+    background: rgba(6, 78, 59, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    color: var(--color-deep-blue);
+}
+
+.city-service-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+    color: var(--color-charcoal);
+}
+
+.city-service-card p {
+    color: var(--color-gray-500);
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+.city-service-card .price-tag {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.3rem 0.75rem;
+    background: rgba(255, 157, 0, 0.1);
+    border-radius: var(--border-radius-xl);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--color-saffron);
+}
+
+/* Popular Vehicles */
+.city-popular {
+    padding: 4rem 0;
+    background: var(--color-gray-100);
+}
+
+.city-popular-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+}
+
+.city-vehicle-card {
+    background: #fff;
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    min-height: 320px;
+}
+
+.city-vehicle-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.city-vehicle-card .card-image {
+    height: 160px;
+    overflow: hidden;
+}
+
+.city-vehicle-card .card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.city-vehicle-card:hover .card-image img {
+    transform: scale(1.06);
+}
+
+.city-vehicle-card .card-body {
+    padding: 1.25rem;
+}
+
+.city-vehicle-card .card-body h4 {
+    font-size: 1rem;
+    color: var(--color-charcoal);
+    margin-bottom: 0.4rem;
+}
+
+.city-vehicle-card .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.city-vehicle-card .card-price {
+    font-family: var(--font-primary);
+    font-weight: 700;
+    color: var(--color-deep-blue);
+}
+
+.city-vehicle-card .card-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.city-vehicle-card .card-rating svg {
+    color: var(--color-saffron);
+}
+
+/* CTA */
+.city-cta {
+    padding: 4rem 0;
+    text-align: center;
+}
+
+.city-cta h2 {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+}
+
+.city-cta p {
+    color: var(--color-gray-500);
+    margin-bottom: 1.5rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.city-cta-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+/* All Cities Grid */
+.all-cities {
+    padding: 4rem 0;
+    background: var(--color-bg-light);
+}
+
+.cities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+.city-link-card {
+    background: #fff;
+    border-radius: var(--border-radius-md);
+    padding: 1.25rem;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 600;
+    color: var(--color-charcoal);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.city-link-card:hover {
+    background: var(--color-deep-blue);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.city-link-card svg {
+    color: var(--color-saffron);
+}
+
+/* FAQ Section */
+.city-faq {
+    padding: 4rem 0;
+}
+
+.faq-list {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.faq-item {
+    background: #fff;
+    border-radius: var(--border-radius-md);
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--color-gray-100);
+    cursor: pointer;
+    transition: box-shadow 0.2s ease;
+    overflow: hidden;
+}
+
+.faq-item:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.faq-item.open {
+    border-color: var(--color-saffron);
+}
+
+.faq-question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+}
+
+.faq-question h3 {
+    font-size: 0.95rem;
+    color: var(--color-charcoal);
+    margin: 0;
+    font-weight: 600;
+}
+
+.faq-chevron {
+    color: var(--color-gray-500);
+    transition: transform 0.3s ease;
+    flex-shrink: 0;
+}
+
+.faq-chevron.rotated {
+    transform: rotate(180deg);
+    color: var(--color-saffron);
+}
+
+.faq-answer {
+    padding: 0 1.5rem 1.25rem;
+}
+
+.faq-answer p {
+    color: var(--color-gray-500);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* Auto SEO Content */
+.city-seo-content {
+    padding: 4rem 0;
+    background: #fff;
+}
+
+.seo-text-block {
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+.seo-text-block h2 {
+    font-size: 1.4rem;
+    color: var(--color-charcoal);
+    margin: 2rem 0 0.75rem;
+    font-weight: 700;
+}
+
+.seo-text-block h2:first-of-type {
+    margin-top: 1.5rem;
+}
+
+.seo-text-block p {
+    color: var(--color-gray-500);
+    font-size: 0.92rem;
+    line-height: 1.85;
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 900px) {
+    .city-services-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .city-stats {
+        gap: 1.5rem;
+    }
+
+    .city-hero-content h1 {
+        font-size: 1.8rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .city-stats {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .city-cta-actions {
+        flex-direction: column;
+        align-items: center;
+    }
+}

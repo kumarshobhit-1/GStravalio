@@ -1,0 +1,429 @@
+/* ===========================================
+   Rental Landing Pages (Car & Bike)
+   Shared visual landing page styles
+   =========================================== */
+
+.rental-page {
+    padding-top: var(--header-height);
+    min-height: 100vh;
+}
+
+/* ---- Hero ---- */
+.rental-hero {
+    position: relative;
+    padding: 7rem 0 5rem;
+    text-align: center;
+    overflow: hidden;
+    min-height: 520px;
+    display: flex;
+    align-items: center;
+}
+
+.car-hero-bg {
+    background: linear-gradient(160deg, #0a2f24 0%, #064E3B 40%, #0F172A 100%);
+}
+
+.rental-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 30% 80%, rgba(255, 157, 0, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 20%, rgba(14, 165, 233, 0.06) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.rental-hero-inner {
+    position: relative;
+    z-index: 1;
+}
+
+.rental-hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 1.2rem;
+    background: rgba(255, 157, 0, 0.12);
+    border: 1px solid rgba(255, 157, 0, 0.2);
+    border-radius: 100px;
+    color: var(--color-saffron);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 1.5rem;
+}
+
+.rental-hero h1 {
+    color: #fff;
+    font-size: 3.2rem;
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.rental-hero-sub {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 1.1rem;
+    line-height: 1.7;
+    max-width: 580px;
+    margin: 0 auto 2rem;
+}
+
+.rental-hero-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+}
+
+.rental-hero-trust {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.9rem;
+}
+
+.rental-hero-trust strong {
+    color: #fff;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.trust-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* ---- Categories ---- */
+.rental-categories {
+    padding: 5rem 0;
+}
+
+.rental-section-head {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.rental-section-head h2 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.rental-section-head p {
+    color: var(--color-gray-500);
+    font-size: 1rem;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.rental-cat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+}
+
+.rental-cat-card {
+    background: #fff;
+    border-radius: var(--border-radius-lg);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    transition: all 0.35s ease;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+}
+
+.rental-cat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-deep-blue), var(--color-saffron));
+    transform: scaleX(0);
+    transition: transform 0.35s ease;
+}
+
+.rental-cat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+}
+
+.rental-cat-card:hover::after {
+    transform: scaleX(1);
+}
+
+.cat-emoji {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.rental-cat-card h3 {
+    font-size: 1.1rem;
+    color: var(--color-charcoal);
+    margin-bottom: 0.25rem;
+}
+
+.rental-cat-card p {
+    font-size: 0.85rem;
+    color: var(--color-gray-500);
+    margin-bottom: 0.75rem;
+}
+
+.cat-price {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    background: rgba(6, 78, 59, 0.06);
+    border-radius: 100px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-deep-blue);
+}
+
+/* ---- Features ---- */
+.rental-features {
+    padding: 5rem 0;
+    background: var(--color-bg-light);
+}
+
+.rental-features-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+}
+
+.features-visual-box {
+    background: linear-gradient(135deg, #064E3B, #0a2f24);
+    border-radius: var(--border-radius-lg);
+    padding: 4rem 3rem;
+    text-align: center;
+    color: #fff;
+    min-height: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.features-visual-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 100%, rgba(255, 157, 0, 0.1) 0%, transparent 60%);
+}
+
+.features-visual-box svg {
+    color: var(--color-saffron);
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+.features-visual-box h3 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 0.5rem;
+}
+
+.features-visual-box p {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.5);
+    position: relative;
+    z-index: 1;
+}
+
+.rental-features-list h2 {
+    font-size: 1.8rem;
+    margin-bottom: 2rem;
+}
+
+.feature-item {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.feature-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(6, 78, 59, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-deep-blue);
+    flex-shrink: 0;
+}
+
+.feature-item h4 {
+    font-size: 1rem;
+    color: var(--color-charcoal);
+    margin-bottom: 0.2rem;
+}
+
+.feature-item p {
+    font-size: 0.88rem;
+    color: var(--color-gray-500);
+    line-height: 1.6;
+}
+
+/* ---- How It Works ---- */
+.rental-how {
+    padding: 5rem 0;
+}
+
+.rental-how-steps {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+}
+
+.rental-how-step {
+    flex: 1;
+    max-width: 220px;
+    text-align: center;
+    padding: 0 1rem;
+}
+
+.step-num {
+    font-family: var(--font-primary);
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--color-saffron);
+    margin-bottom: 0.75rem;
+    opacity: 0.9;
+}
+
+.rental-how-step h4 {
+    font-size: 1rem;
+    color: var(--color-charcoal);
+    margin-bottom: 0.35rem;
+}
+
+.rental-how-step p {
+    font-size: 0.82rem;
+    color: var(--color-gray-500);
+    line-height: 1.6;
+}
+
+.rental-how-connector {
+    width: 48px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-gray-300), var(--color-saffron));
+    flex-shrink: 0;
+    margin-top: 20px;
+    border-radius: 2px;
+}
+
+/* ---- CTA ---- */
+.rental-cta {
+    padding: 4rem 0;
+    background: linear-gradient(135deg, #064E3B, #0a2f24);
+    color: #fff;
+}
+
+.rental-cta-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+}
+
+.rental-cta-inner h2 {
+    font-size: 1.8rem;
+    margin-bottom: 0.3rem;
+    color: #fff;
+}
+
+.rental-cta-inner p {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.95rem;
+}
+
+.rental-cta-btns {
+    display: flex;
+    gap: 1rem;
+    flex-shrink: 0;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 1024px) {
+    .rental-cat-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .rental-cat-card.rental-cat-wide {
+        grid-column: span 1;
+    }
+
+    .rental-features-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .features-visual-box {
+        min-height: 280px;
+    }
+}
+
+@media (max-width: 768px) {
+    .rental-hero {
+        padding: 5rem 0 3.5rem;
+        min-height: auto;
+    }
+
+    .rental-hero h1 {
+        font-size: 2rem;
+    }
+
+    .rental-cat-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .rental-how-steps {
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .rental-how-connector {
+        width: 2px;
+        height: 24px;
+        margin-top: 0;
+    }
+
+    .rental-cta-inner {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .rental-cta-btns {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 480px) {
+    .rental-cat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .rental-hero h1 {
+        font-size: 1.7rem;
+    }
+}

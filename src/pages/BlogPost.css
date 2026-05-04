@@ -122,6 +122,35 @@
     color: var(--color-gray-500);
 }
 
+.blog-post-media {
+    margin-bottom: 2rem;
+}
+
+.blog-post-main-image {
+    width: 100%;
+    max-height: 460px;
+    object-fit: cover;
+    border-radius: var(--border-radius-lg);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    display: block;
+}
+
+.blog-post-gallery-grid {
+    margin-top: 0.85rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.65rem;
+}
+
+.blog-post-gallery-image {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    border-radius: var(--border-radius-md);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    display: block;
+}
+
 /* Article Content */
 .blog-article-content {
     font-size: 1rem;

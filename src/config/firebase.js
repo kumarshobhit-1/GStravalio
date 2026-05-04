@@ -1,8 +1,10 @@
 import { initializeApp } from 'firebase/app'
 import { getAuth, GoogleAuthProvider } from 'firebase/auth'
+import { getFirestore } from 'firebase/firestore'
+import { getStorage } from 'firebase/storage'
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  apiKey: import.meta.env.VITE_FIREBASE_API_ID || import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
@@ -11,13 +13,17 @@ const firebaseConfig = {
 }
 
 const requiredConfigKeys = [
-  'VITE_FIREBASE_API_KEY',
   'VITE_FIREBASE_AUTH_DOMAIN',
   'VITE_FIREBASE_PROJECT_ID',
   'VITE_FIREBASE_APP_ID',
 ]
 
+const hasApiKey = Boolean(import.meta.env.VITE_FIREBASE_API_ID || import.meta.env.VITE_FIREBASE_API_KEY)
 const missingConfig = requiredConfigKeys.filter((key) => !import.meta.env[key])
+
+if (!hasApiKey) {
+  missingConfig.unshift('VITE_FIREBASE_API_ID')
+}
 
 if (missingConfig.length > 0) {
   // Keep app booting in dev/build and fail only when auth is used.
@@ -26,6 +32,8 @@ if (missingConfig.length > 0) {
 
 const app = initializeApp(firebaseConfig)
 const auth = getAuth(app)
+const db = getFirestore(app)
+const storage = getStorage(app)
 const googleProvider = new GoogleAuthProvider()
 
-export { auth, googleProvider }
+export { auth, db, storage, googleProvider }

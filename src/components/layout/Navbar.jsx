@@ -72,7 +72,7 @@ const Navbar = () => {
                         <Link to="/car-rental" className={`nav-link ${isActive('/car-rental') ? 'active' : ''}`}>Cars</Link>
                         <Link to="/bike-rental" className={`nav-link ${isActive('/bike-rental') ? 'active' : ''}`}>Bikes</Link>
                         <Link to="/chauffeur" className={`nav-link ${isActive('/chauffeur') ? 'active' : ''}`}>Chauffeur</Link>
-                        <Link to="/city/delhi" className={`nav-link ${isActive('/city') ? 'active' : ''}`}>Cities</Link>
+                        <Link to="/city" className={`nav-link ${isActive('/city') ? 'active' : ''}`}>Cities</Link>
                         <Link to="/about" className={`nav-link ${isActive('/about') ? 'active' : ''}`}>About</Link>
                         <Link to="/contact" className={`nav-link ${isActive('/contact') ? 'active' : ''}`}>Contact</Link>
                     </div>
@@ -127,7 +127,7 @@ const Navbar = () => {
                     <Link to="/bike-rental" className={`mobile-nav-link ${isActive('/bike-rental') ? 'active' : ''}`} onClick={() => setIsMenuOpen(false)}>Bike Rental</Link>
                     <Link to="/chauffeur" className={`mobile-nav-link ${isActive('/chauffeur') ? 'active' : ''}`} onClick={() => setIsMenuOpen(false)}>Chauffeur</Link>
                     <Link to="/offers" className={`mobile-nav-link ${isActive('/offers') ? 'active' : ''}`} onClick={() => setIsMenuOpen(false)}>Offers 🔥</Link>
-                    <Link to="/city/delhi" className={`mobile-nav-link ${isActive('/city') ? 'active' : ''}`} onClick={() => setIsMenuOpen(false)}>Cities</Link>
+                    <Link to="/city" className={`mobile-nav-link ${isActive('/city') ? 'active' : ''}`} onClick={() => setIsMenuOpen(false)}>Cities</Link>
                     <Link to="/about" className={`mobile-nav-link ${isActive('/about') ? 'active' : ''}`} onClick={() => setIsMenuOpen(false)}>About</Link>
                     <Link to="/contact" className={`mobile-nav-link ${isActive('/contact') ? 'active' : ''}`} onClick={() => setIsMenuOpen(false)}>Contact</Link>
                     <Link to="/blog" className={`mobile-nav-link ${isActive('/blog') ? 'active' : ''}`} onClick={() => setIsMenuOpen(false)}>Blog</Link>

@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Car, Bike, UserCheck, Phone, Mail, User, Calendar, MapPin, Send, Loader, CheckCircle, ChevronDown, ArrowRight } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import Button from '../components/common/Button';
+import AuthRequiredCard from '../components/common/AuthRequiredCard';
 import SEO from '../components/common/SEO';
 import { useToast } from '../components/common/ToastContext';
+import { useAuth } from '../context/AuthContext';
 import { submitForm } from '../services/formService';
 import { leadKeywords, getLeadBySlug, allCities, leadFAQs, buildTravelAgencySchema, buildCarRentalSchema, buildFAQSchema } from '../data/seoData';
 import { generateLeadReviews, buildReviewSchema } from '../utils/reviewGenerator';
@@ -14,14 +16,24 @@ import './CityPage.css';
 
 const LeadPage = () => {
     const { keyword } = useParams();
+    const navigate = useNavigate();
     const { showToast } = useToast();
+    const { user } = useAuth();
     const [openFAQ, setOpenFAQ] = useState(null);
     const [loading, setLoading] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const [vehicleType, setVehicleType] = useState('Car');
-    const [formData, setFormData] = useState({
-        name: '', phone: '', email: '', city: '', deliveryLocation: '', pickupDate: '', dropDate: '',
+    const getDefaultFormData = () => ({
+        name: user?.displayName || '',
+        phone: user?.phoneNumber || '',
+        email: user?.email || '',
+        city: '',
+        deliveryLocation: '',
+        pickupDate: '',
+        dropDate: '',
     });
+    const [formData, setFormData] = useState(getDefaultFormData);
+    const today = new Date().toISOString().split('T')[0];
 
     const lead = getLeadBySlug(keyword);
     const formatTitle = (slug) => slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
@@ -40,8 +52,26 @@ const LeadPage = () => {
 
     const handleChange = (e) => setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
 
+    useEffect(() => {
+        if (!user) return;
+
+        setFormData((prev) => ({
+            ...prev,
+            name: prev.name || user.displayName || '',
+            phone: prev.phone || user.phoneNumber || '',
+            email: prev.email || user.email || '',
+        }));
+    }, [user]);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (!user) {
+            showToast('Please login to book a vehicle', 'error');
+            navigate('/login', { state: { from: `/lead/${keyword || ''}` } });
+            return;
+        }
+
         setLoading(true);
         try {
             const result = await submitForm('bookings', {
@@ -92,14 +122,21 @@ const LeadPage = () => {
                         <p>Fill the form below and our team will contact you shortly.</p>
                     </div>
                     <div style={{ maxWidth: 700, margin: '0 auto', background: '#fff', padding: '2rem', borderRadius: 'var(--border-radius-lg)', boxShadow: 'var(--shadow-md)' }}>
-                        {submitted ? (
+                        {!user ? (
+                            <AuthRequiredCard
+                                title="Login Required for Booking"
+                                description={`Please login to request ${title.toLowerCase()} bookings on GsTravalio.`}
+                                ctaLabel="Login to Continue"
+                                fromPath={`/lead/${keyword || ''}`}
+                            />
+                        ) : submitted ? (
                             <div style={{ textAlign: 'center', padding: '2rem 0' }}>
                                 <CheckCircle size={56} style={{ color: 'var(--color-deep-blue)', marginBottom: '1rem' }} />
                                 <h2>Thank You!</h2>
                                 <p style={{ color: 'var(--color-gray-500)', margin: '0.5rem 0 1.5rem' }}>
                                     Booking request submitted successfully. Our team will contact you shortly.
                                 </p>
-                                <Button variant="saffron" onClick={() => { setSubmitted(false); setFormData({ name: '', phone: '', email: '', city: '', deliveryLocation: '', pickupDate: '', dropDate: '' }); }}>
+                                <Button variant="saffron" onClick={() => { setSubmitted(false); setFormData(getDefaultFormData()); }}>
                                     Book Another Vehicle
                                 </Button>
                             </div>
@@ -130,7 +167,7 @@ const LeadPage = () => {
                                     </div>
                                     <div style={{ gridColumn: 'span 2' }}>
                                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.3rem', color: 'var(--color-deep-blue)' }}><Mail size={14} /> Email</label>
-                                        <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="you@example.com" style={{ width: '100%', padding: '0.7rem', border: '1px solid var(--color-gray-200)', borderRadius: 'var(--border-radius-md)', fontSize: '0.9rem' }} />
+                                        <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="you@example.com" required style={{ width: '100%', padding: '0.7rem', border: '1px solid var(--color-gray-200)', borderRadius: 'var(--border-radius-md)', fontSize: '0.9rem' }} />
                                     </div>
                                     <div>
                                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.3rem', color: 'var(--color-deep-blue)' }}><MapPin size={14} /> City</label>
@@ -142,11 +179,11 @@ const LeadPage = () => {
                                     </div>
                                     <div>
                                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.3rem', color: 'var(--color-deep-blue)' }}><Calendar size={14} /> Pickup Date</label>
-                                        <input type="date" name="pickupDate" value={formData.pickupDate} onChange={handleChange} required style={{ width: '100%', padding: '0.7rem', border: '1px solid var(--color-gray-200)', borderRadius: 'var(--border-radius-md)', fontSize: '0.9rem' }} />
+                                        <input type="date" name="pickupDate" min={today} value={formData.pickupDate} onChange={handleChange} required style={{ width: '100%', padding: '0.7rem', border: '1px solid var(--color-gray-200)', borderRadius: 'var(--border-radius-md)', fontSize: '0.9rem' }} />
                                     </div>
                                     <div>
                                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.3rem', color: 'var(--color-deep-blue)' }}><Calendar size={14} /> Drop Date</label>
-                                        <input type="date" name="dropDate" value={formData.dropDate} onChange={handleChange} required style={{ width: '100%', padding: '0.7rem', border: '1px solid var(--color-gray-200)', borderRadius: 'var(--border-radius-md)', fontSize: '0.9rem' }} />
+                                        <input type="date" name="dropDate" min={formData.pickupDate || today} value={formData.dropDate} onChange={handleChange} required style={{ width: '100%', padding: '0.7rem', border: '1px solid var(--color-gray-200)', borderRadius: 'var(--border-radius-md)', fontSize: '0.9rem' }} />
                                     </div>
                                 </div>
                                 <div style={{ marginTop: '1.5rem' }}>

@@ -39,8 +39,12 @@ const Login = () => {
     setIsSubmitting(true)
 
     try {
-      await loginWithGoogle()
-      showToast('Login successful. Welcome back!', 'success')
+      const user = await loginWithGoogle()
+      if (user) {
+        showToast('Login successful. Welcome back!', 'success')
+      } else {
+        showToast('Redirecting to Google sign-in...', 'success')
+      }
     } catch (authError) {
       const friendlyMessage = getFirebaseAuthErrorMessage(authError, 'Google login failed. Please try again.')
       showToast(friendlyMessage, 'error')

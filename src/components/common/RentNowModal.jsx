@@ -1,12 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { X, Calendar, MapPin, User, Mail, Phone, ChevronRight, Loader } from 'lucide-react';
 import Button from './Button';
 import { useToast } from './ToastContext';
+import { useAuth } from '../../context/AuthContext';
 import { submitForm } from '../../services/formService';
 import './RentNowModal.css';
 
 const RentNowModal = ({ isOpen, onClose, vehicleInfo }) => {
     const { showToast } = useToast();
+    const { user } = useAuth();
+    const navigate = useNavigate();
     const [step, setStep] = useState(1);
     const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
@@ -18,11 +22,40 @@ const RentNowModal = ({ isOpen, onClose, vehicleInfo }) => {
         city: '',
         requirements: ''
     });
+    const today = new Date().toISOString().split('T')[0];
+
+    useEffect(() => {
+        if (!user) return;
+
+        setFormData((prev) => ({
+            ...prev,
+            name: prev.name || user.displayName || '',
+            phone: prev.phone || user.phoneNumber || '',
+            email: prev.email || user.email || '',
+        }));
+    }, [user]);
 
     if (!isOpen) return null;
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (!user) {
+            showToast('Please login to book a vehicle', 'error');
+            onClose();
+            navigate('/login', { state: { from: window.location.pathname } });
+            return;
+        }
+
+        if (formData.pickupDate < today) {
+            showToast('Pickup date cannot be in the past.', 'error');
+            return;
+        }
+        if (formData.dropDate < formData.pickupDate) {
+            showToast('Drop date cannot be before pickup date.', 'error');
+            return;
+        }
+
         setLoading(true);
         try {
             const result = await submitForm('bookings', {
@@ -45,12 +78,26 @@ const RentNowModal = ({ isOpen, onClose, vehicleInfo }) => {
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
+        setFormData((prev) => {
+            const next = { ...prev, [name]: value };
+            if (name === 'pickupDate' && next.dropDate && next.dropDate < value) {
+                next.dropDate = '';
+            }
+            return next;
+        });
     };
 
     const handleClose = () => {
         setStep(1);
-        setFormData({ name: '', email: '', phone: '', pickupDate: '', dropDate: '', city: '', requirements: '' });
+        setFormData({
+            name: user?.displayName || '',
+            email: user?.email || '',
+            phone: user?.phoneNumber || '',
+            pickupDate: '',
+            dropDate: '',
+            city: '',
+            requirements: '',
+        });
         onClose();
     };
 
@@ -72,7 +119,16 @@ const RentNowModal = ({ isOpen, onClose, vehicleInfo }) => {
                             </div>
                         </div>
 
-                        <form onSubmit={(e) => { e.preventDefault(); setStep(2); }}>
+                        <form onSubmit={(e) => {
+                            e.preventDefault();
+                            if (!user) {
+                                showToast('Please login to book a vehicle', 'error');
+                                onClose();
+                                navigate('/login', { state: { from: window.location.pathname } });
+                                return;
+                            }
+                            setStep(2);
+                        }}>
                             <div className="form-grid">
                                 <div className="form-group">
                                     <label><User size={16} /> Full Name</label>
@@ -104,11 +160,11 @@ const RentNowModal = ({ isOpen, onClose, vehicleInfo }) => {
                             <div className="form-grid">
                                 <div className="form-group">
                                     <label><Calendar size={16} /> Pickup Date</label>
-                                    <input type="date" name="pickupDate" value={formData.pickupDate} onChange={handleChange} required />
+                                    <input type="date" name="pickupDate" min={today} value={formData.pickupDate} onChange={handleChange} required />
                                 </div>
                                 <div className="form-group">
                                     <label><Calendar size={16} /> Drop Date</label>
-                                    <input type="date" name="dropDate" value={formData.dropDate} onChange={handleChange} required />
+                                    <input type="date" name="dropDate" min={formData.pickupDate || today} value={formData.dropDate} onChange={handleChange} required />
                                 </div>
                             </div>
 

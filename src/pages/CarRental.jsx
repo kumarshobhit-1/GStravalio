@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Car, Shield, Clock, Fuel, MapPin, Star, ArrowRight, Check, Phone, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
@@ -6,7 +6,7 @@ import Footer from '../components/layout/Footer';
 import Button from '../components/common/Button';
 import VehicleGrid from '../components/common/VehicleGrid';
 import SEO from '../components/common/SEO';
-import { getCarVehicles } from '../data/vehicleData';
+import { vehicleService } from '../services/vehicleService';
 import useScrollReveal from '../hooks/useScrollReveal';
 import { useAuthBooking } from '../hooks/useAuthBooking';
 import '../components/common/ScrollReveal.css';
@@ -21,8 +21,13 @@ const CarRental = () => {
     const howRef = useScrollReveal({ threshold: 0.1 });
     const ctaRef = useScrollReveal({ threshold: 0.15 });
     const [openFAQ, setOpenFAQ] = useState(null);
+    const [carVehicles, setCarVehicles] = useState([]);
     const faqs = generateCarRentalFAQs();
     const { requireAuth } = useAuthBooking();
+
+    useEffect(() => {
+        vehicleService.getByType('car').then(setCarVehicles).catch(() => {});
+    }, []);
 
     return (
         <div className="rental-page">
@@ -182,7 +187,7 @@ const CarRental = () => {
 
             {/* Vehicle Listing */}
             <VehicleGrid
-                vehicles={getCarVehicles()}
+                vehicles={carVehicles}
                 sectionTitle={<>Available <span className="text-saffron">Cars</span></>}
                 sectionSubtitle="Browse verified self-drive cars from trusted vendors across India."
             />

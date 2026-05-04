@@ -5,12 +5,15 @@ import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import Button from '../components/common/Button';
 import { useToast } from '../components/common/ToastContext';
-import { getPostBySlug, getRelatedPosts, getRecentPosts, blogCategories, getPrevPost, getNextPost, getWordCount, getAllBlogPosts } from '../data/blogData';
+import { blogService } from '../services/blogService';
+import { blogCategories } from '../data/blogData';
 import './BlogPost.css';
 
 const BlogPost = () => {
     const { slug } = useParams();
-    const post = getPostBySlug(slug);
+    const [post, setPost] = useState(null);
+    const [allPosts, setAllPosts] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [email, setEmail] = useState('');
     const [readProgress, setReadProgress] = useState(0);
     const [reactions, setReactions] = useState({ like: 0, helpful: 0, bookmark: false });
@@ -18,6 +21,18 @@ const BlogPost = () => {
     const [copySuccess, setCopySuccess] = useState(false);
     const articleRef = useRef(null);
     const { showToast } = useToast();
+
+    // Load post from Firestore
+    useEffect(() => {
+        setLoading(true);
+        Promise.all([
+            blogService.getBySlug(slug),
+            blogService.getAll(),
+        ]).then(([foundPost, posts]) => {
+            setPost(foundPost);
+            setAllPosts(posts);
+        }).catch(() => {}).finally(() => setLoading(false));
+    }, [slug]);
 
     // Reading progress bar
     useEffect(() => {
@@ -43,6 +58,18 @@ const BlogPost = () => {
         setEmail('');
     }, [slug]);
 
+    if (loading) {
+        return (
+            <div className="blog-post-page">
+                <Navbar />
+                <div className="container" style={{ padding: '8rem 0', textAlign: 'center' }}>
+                    <p style={{ color: '#94a3b8' }}>Loading article...</p>
+                </div>
+                <Footer />
+            </div>
+        );
+    }
+
     if (!post) {
         return (
             <div className="blog-post-page">
@@ -57,15 +84,19 @@ const BlogPost = () => {
         );
     }
 
-    const relatedPosts = getRelatedPosts(post.id, post.category);
-    const recentPosts = getRecentPosts(5);
-    const headings = post.content.filter(b => b.type === 'heading');
-    const prevPost = getPrevPost(post.id);
-    const nextPost = getNextPost(post.id);
-    const wordCount = getWordCount(post);
+    const relatedPosts = allPosts.filter(p => p.id !== post.id && p.category === post.category).slice(0, 3);
+    const recentPosts = [...allPosts].slice(0, 5);
+    const contentBlocks = Array.isArray(post.content) ? post.content : [];
+    const postImages = Array.isArray(post.images) && post.images.length > 0
+        ? post.images.filter(Boolean)
+        : (post.image ? [post.image] : []);
+    const headings = contentBlocks.filter(b => b.type === 'heading');
+    const postIndex = allPosts.findIndex(p => p.id === post.id);
+    const prevPost = postIndex < allPosts.length - 1 ? allPosts[postIndex + 1] : null;
+    const nextPost = postIndex > 0 ? allPosts[postIndex - 1] : null;
+    const wordCount = typeof post.content === 'string' ? Math.ceil(post.content.split(/\s+/).length) : contentBlocks.reduce((acc, b) => acc + (b.text || '').split(/\s+/).length, 0);
 
     const catCounts = {};
-    const allPosts = getAllBlogPosts();
     allPosts.forEach(p => { catCounts[p.category] = (catCounts[p.category] || 0) + 1; });
 
     const authorInitials = post.author.split(' ').map(n => n[0]).join('');
@@ -146,35 +177,52 @@ const BlogPost = () => {
                         </div>
                     </header>
 
+                    {postImages.length > 0 && (
+                        <div className="blog-post-media">
+                            <img src={postImages[0]} alt={post.title} className="blog-post-main-image" loading="eager" />
+                            {postImages.length > 1 && (
+                                <div className="blog-post-gallery-grid">
+                                    {postImages.slice(1).map((img, index) => (
+                                        <img key={`${img}-${index}`} src={img} alt={`${post.title} ${index + 2}`} className="blog-post-gallery-image" loading="lazy" />
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
+
                     {/* Article Content */}
                     <div className="blog-article-content">
-                        {post.content.map((block, i) => {
-                            switch (block.type) {
-                                case 'paragraph':
-                                    return <p key={i}>{block.text}</p>;
-                                case 'heading':
-                                    return <h2 key={i} id={`section-${i}`}>{block.text}</h2>;
-                                case 'list':
-                                    return (
-                                        <ul key={i}>
-                                            {block.items.map((item, j) => <li key={j}>{item}</li>)}
-                                        </ul>
-                                    );
-                                case 'tip':
-                                    return <div key={i} className="blog-content-tip">{block.text}</div>;
-                                case 'cta':
-                                    return (
-                                        <div key={i} className="blog-inline-cta">
-                                            <p>{block.text}</p>
-                                            <Link to={block.link}>
-                                                <Button variant="saffron">{block.buttonText}</Button>
-                                            </Link>
-                                        </div>
-                                    );
-                                default:
-                                    return null;
-                            }
-                        })}
+                        {typeof post.content === 'string' ? (
+                            <div dangerouslySetInnerHTML={{ __html: post.content }} />
+                        ) : (
+                            contentBlocks.map((block, i) => {
+                                switch (block.type) {
+                                    case 'paragraph':
+                                        return <p key={i}>{block.text}</p>;
+                                    case 'heading':
+                                        return <h2 key={i} id={`section-${i}`}>{block.text}</h2>;
+                                    case 'list':
+                                        return (
+                                            <ul key={i}>
+                                                {block.items.map((item, j) => <li key={j}>{item}</li>)}
+                                            </ul>
+                                        );
+                                    case 'tip':
+                                        return <div key={i} className="blog-content-tip">{block.text}</div>;
+                                    case 'cta':
+                                        return (
+                                            <div key={i} className="blog-inline-cta">
+                                                <p>{block.text}</p>
+                                                <Link to={block.link}>
+                                                    <Button variant="saffron">{block.buttonText}</Button>
+                                                </Link>
+                                            </div>
+                                        );
+                                    default:
+                                        return null;
+                                }
+                            })
+                        )}
                     </div>
 
                     {/* Reactions Bar */}
@@ -274,7 +322,7 @@ const BlogPost = () => {
                             <h3>📑 In This Article</h3>
                             <ul className="sidebar-toc">
                                 {headings.map((h, i) => {
-                                    const idx = post.content.indexOf(h);
+                                    const idx = contentBlocks.indexOf(h);
                                     return (
                                         <li key={i}>
                                             <a href={`#section-${idx}`}>{h.text}</a>

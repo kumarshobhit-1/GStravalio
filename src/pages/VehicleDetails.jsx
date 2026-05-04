@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { MapPin, Star, Fuel, Users, Settings, Shield, Clock, Gauge, ChevronRight, Check, Calendar, Zap } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
@@ -6,7 +6,7 @@ import Footer from '../components/layout/Footer';
 import Button from '../components/common/Button';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/common/ToastContext';
-import { vehicleData } from '../data/vehicleData'
+import { vehicleService } from '../services/vehicleService'
 import './VehicleDetails.css';
 
 const VehicleDetails = () => {
@@ -14,9 +14,22 @@ const VehicleDetails = () => {
     const navigate = useNavigate();
     const { isAuthenticated } = useAuth();
     const { showToast } = useToast();
-    const vehicle = vehicleData.find(v => v.id === parseInt(vehicleId));
+    const [vehicle, setVehicle] = useState(null);
+    const [allVehicles, setAllVehicles] = useState([]);
+    const [loadingVehicle, setLoadingVehicle] = useState(true);
     const [activeImage, setActiveImage] = useState(0);
     const [days, setDays] = useState(1);
+    const [activeTab, setActiveTab] = useState('terms');
+
+    useEffect(() => {
+        Promise.all([
+            vehicleService.getById(vehicleId),
+            vehicleService.getAll(),
+        ]).then(([v, all]) => {
+            setVehicle(v);
+            setAllVehicles(all);
+        }).finally(() => setLoadingVehicle(false));
+    }, [vehicleId]);
 
     const handleBookClick = (e, bookUrl) => {
         if (!isAuthenticated) {
@@ -25,6 +38,18 @@ const VehicleDetails = () => {
             navigate('/login', { state: { from: { pathname: bookUrl } } });
         }
     };
+
+    if (loadingVehicle) {
+        return (
+            <div className="vehicle-details-page">
+                <Navbar />
+                <div className="container" style={{ padding: '6rem 2rem', textAlign: 'center' }}>
+                    <p style={{ color: '#94a3b8' }}>Loading vehicle...</p>
+                </div>
+                <Footer />
+            </div>
+        );
+    }
 
     if (!vehicle) {
         return (
@@ -42,10 +67,13 @@ const VehicleDetails = () => {
 
     const images = vehicle.images || [vehicle.image];
     const features = vehicle.features || ['Insurance Included', 'Verified Vendor', '24/7 Support'];
+    const isBike = String(vehicle.type || '').toLowerCase() === 'bike';
+    const currentCity = String(vehicle.city || '').trim().toLowerCase();
 
-    const similarVehicles = vehicleData.filter(v => v.id !== vehicle.id).slice(0, 3);
-
-    const [activeTab, setActiveTab] = useState('terms');
+    const similarVehicles = allVehicles
+        .filter((v) => v.id !== vehicle.id)
+        .filter((v) => String(v.city || '').trim().toLowerCase() === currentCity)
+        .slice(0, 3);
 
     const terms = {
         eligibility: "Minimum age of 21 years with a valid original driving license is required. For international tourists, an International Driving Permit (IDP) along with the original license is mandatory.",
@@ -110,10 +138,12 @@ const VehicleDetails = () => {
                         <div className="icon-circle"><Zap size={18} /></div>
                         <span>{vehicle.engine || '1.2L'}</span>
                     </div>
-                    <div className="spec-icon-item">
-                        <div className="icon-circle"><Users size={18} /></div>
-                        <span>{vehicle.seats} Seats</span>
-                    </div>
+                    {!isBike && (
+                        <div className="spec-icon-item">
+                            <div className="icon-circle"><Users size={18} /></div>
+                            <span>{vehicle.seats} Seats</span>
+                        </div>
+                    )}
                     <div className="spec-icon-item">
                         <div className="icon-circle"><Fuel size={18} /></div>
                         <span>{vehicle.fuel}</span>
@@ -201,7 +231,7 @@ const VehicleDetails = () => {
                                     <div className="sd-item"><span>Fuel Type</span><strong>{vehicle.fuel}</strong></div>
                                     <div className="sd-item"><span>Engine</span><strong>{vehicle.engine || 'N/A'}</strong></div>
                                     <div className="sd-item"><span>Mileage</span><strong>{vehicle.mileage || 'N/A'}</strong></div>
-                                    <div className="sd-item"><span>Seats</span><strong>{vehicle.seats} Seater</strong></div>
+                                    {!isBike && <div className="sd-item"><span>Seats</span><strong>{vehicle.seats} Seater</strong></div>}
                                 </div>
                             </div>
                         )}
@@ -268,6 +298,11 @@ const VehicleDetails = () => {
                                 </div>
                             </Link>
                         ))}
+                        {similarVehicles.length === 0 && (
+                            <p style={{ color: '#64748b', textAlign: 'center', gridColumn: '1 / -1' }}>
+                                No similar vehicles available in {vehicle.city} right now.
+                            </p>
+                        )}
                     </div>
                 </div>
             </section>

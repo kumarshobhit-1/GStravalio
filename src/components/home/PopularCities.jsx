@@ -1,27 +1,51 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useScrollReveal from '../../hooks/useScrollReveal';
+import { cityService } from '../../services/cityService';
+import { allCities as staticCities } from '../../data/seoData';
 import '../common/ScrollReveal.css';
 import './PopularCities.css';
 
-const cities = [
-    { name: 'Delhi', slug: 'delhi', emoji: '🏛️', tagline: 'Capital rides' },
-    { name: 'Chandigarh', slug: 'chandigarh', emoji: '🌳', tagline: 'City beautiful drives' },
-    { name: 'Amritsar', slug: 'amritsar', emoji: '🛕', tagline: 'Golden temple journeys' },
-    { name: 'Goa', slug: 'goa', emoji: '🏖️', tagline: 'Beach road trips' },
-    { name: 'Kolkata', slug: 'kolkata', emoji: '🎭', tagline: 'Cultural city rides' },
-    { name: 'Mumbai', slug: 'mumbai', emoji: '🌊', tagline: 'City of dreams' },
-    { name: 'Bangalore', slug: 'bangalore', emoji: '💻', tagline: 'Tech hub cruising' },
-    { name: 'Hyderabad', slug: 'hyderabad', emoji: '🕌', tagline: 'Pearl city vibes' },
-    { name: 'Jaipur', slug: 'jaipur', emoji: '🏰', tagline: 'Royal road trips' },
-    { name: 'Pune', slug: 'pune', emoji: '⛰️', tagline: 'Hill & highway' },
-    { name: 'Chennai', slug: 'chennai', emoji: '🏖️', tagline: 'Coastal cruises' },
-    { name: 'Lucknow', slug: 'lucknow', emoji: '🌹', tagline: 'Nawabi drives' },
-];
+const CITY_EMOJIS = ['🏙️', '🏛️', '🌊', '⛰️', '🌴', '🚗', '🛵', '🗺️', '🌟', '🏰', '🕌', '🌆'];
 
 const PopularCities = () => {
+    const [cities, setCities] = useState([]);
     const headerRef = useScrollReveal();
     const gridRef = useScrollReveal({ threshold: 0.1 });
+
+    useEffect(() => {
+        cityService.getAll()
+            .then((rows) => {
+                const activeCities = rows
+                    .filter((city) => city.status !== 'inactive')
+                    .map((city, index) => ({
+                        ...city,
+                        emoji: CITY_EMOJIS[index % CITY_EMOJIS.length],
+                        tagline: city.description || city.tagline || `${city.name} rental services`,
+                    }));
+
+                if (activeCities.length > 0) {
+                    setCities(activeCities.slice(0, 12));
+                } else {
+                    // Fallback to static data when DB is empty
+                    setCities(
+                        staticCities.slice(0, 12).map((city, index) => ({
+                            ...city,
+                            emoji: CITY_EMOJIS[index % CITY_EMOJIS.length],
+                        }))
+                    );
+                }
+            })
+            .catch(() => {
+                // Fallback to static data on any error
+                setCities(
+                    staticCities.slice(0, 12).map((city, index) => ({
+                        ...city,
+                        emoji: CITY_EMOJIS[index % CITY_EMOJIS.length],
+                    }))
+                );
+            });
+    }, []);
 
     return (
         <section className="popular-cities-section">
@@ -33,6 +57,9 @@ const PopularCities = () => {
                 </div>
 
                 <div className="cities-grid scroll-reveal stagger-children" ref={gridRef}>
+                    {cities.length === 0 && (
+                        <div style={{ color: '#94a3b8', padding: '0.5rem 0.2rem' }}>No cities available right now.</div>
+                    )}
                     {cities.map((city) => (
                         <Link to={`/city/${city.slug}`} key={city.slug} className="city-card">
                             <span className="city-emoji">{city.emoji}</span>

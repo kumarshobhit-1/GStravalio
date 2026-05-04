@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { UserCheck, Plane, Briefcase, Heart, MapPin, Clock, Shield, Star, Car, Phone, Check, Award, Headset, Navigation, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
@@ -6,11 +6,11 @@ import Footer from '../components/layout/Footer';
 import Button from '../components/common/Button';
 import VehicleGrid from '../components/common/VehicleGrid';
 import SEO from '../components/common/SEO';
-import { getChauffeurVehicles } from '../data/vehicleData';
 import './ChauffeurServices.css';
 import { buildLocalBusinessSchema, buildFAQSchema } from '../data/seoData';
 import { generateChauffeurFAQs } from '../utils/seoContentGenerator';
 import { useAuthBooking } from '../hooks/useAuthBooking';
+import { vehicleService } from '../services/vehicleService';
 import './CityPage.css';
 
 const serviceTypes = [
@@ -75,8 +75,40 @@ const benefits = [
 
 const ChauffeurServices = () => {
     const [openFAQ, setOpenFAQ] = useState(null);
+    const [chauffeurVehicles, setChauffeurVehicles] = useState([]);
+    const [loadingVehicles, setLoadingVehicles] = useState(true);
     const faqs = generateChauffeurFAQs();
     const { requireAuth } = useAuthBooking();
+
+    useEffect(() => {
+        let isMounted = true;
+
+        vehicleService.getAll()
+            .then((rows) => {
+                if (!isMounted) return;
+
+                // Prioritize dedicated chauffeur-tagged rows; fallback to active non-bike fleet.
+                const activeRows = rows.filter((row) => String(row.status || 'active').toLowerCase() === 'active');
+                const chauffeurTagged = activeRows.filter((row) => {
+                    const type = String(row.type || '').toLowerCase();
+                    const category = String(row.category || '').toLowerCase();
+                    return type === 'chauffeur' || category === 'chauffeur';
+                });
+
+                const fallbackRows = activeRows.filter((row) => String(row.type || '').toLowerCase() !== 'bike');
+                setChauffeurVehicles((chauffeurTagged.length > 0 ? chauffeurTagged : fallbackRows).slice(0, 12));
+            })
+            .catch(() => {
+                if (isMounted) setChauffeurVehicles([]);
+            })
+            .finally(() => {
+                if (isMounted) setLoadingVehicles(false);
+            });
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
 
     return (
         <div className="chauffeur-page">
@@ -265,9 +297,9 @@ const ChauffeurServices = () => {
 
             {/* Vehicle Listing */}
             <VehicleGrid
-                vehicles={getChauffeurVehicles()}
+                vehicles={chauffeurVehicles}
                 sectionTitle={<>Chauffeur <span className="text-saffron">Vehicles</span></>}
-                sectionSubtitle="Premium vehicles available with professional chauffeurs across India."
+                sectionSubtitle={loadingVehicles ? 'Loading available vehicles...' : 'Premium vehicles available with professional chauffeurs across India.'}
             />
 
             {/* CTA */}

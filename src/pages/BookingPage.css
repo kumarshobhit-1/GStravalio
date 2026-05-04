@@ -7,6 +7,13 @@
     background: var(--color-bg-dark, #0a0f1e);
     min-height: 100vh;
     color: var(--color-white, #fff);
+    padding-top: 78px;
+}
+
+@media (max-width: 768px) {
+    .booking-page {
+        padding-top: 72px;
+    }
 }
 
 /* ── Breadcrumb ─────────────────────────────────────────────────────── */

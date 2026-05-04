@@ -1,24 +1,31 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
     BarChart, Car, Users, MapPin, CalendarCheck,
-    UserPlus, Star, FileText, Search, Settings, LogOut,
-    Globe, Menu, X
+    UserPlus, Mail, Star, FileText, Search, Settings, LogOut,
+    Menu, X, ChevronLeft, ChevronRight, RefreshCw
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/common/ToastContext';
-import Navbar from '../components/layout/Navbar';
-import Footer from '../components/layout/Footer';
 import { ADMIN_BASE_PATH } from '../constants/routes';
 import './Admin.css';
 
 const AdminLayout = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { user, logout } = useAuth();
     const { showToast } = useToast();
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+        try {
+            return localStorage.getItem('admin.sidebar.collapsed') === '1';
+        } catch {
+            return false;
+        }
+    });
+    const [isCompactScreen, setIsCompactScreen] = useState(() => window.matchMedia('(max-width: 1100px)').matches);
     const [dropPos, setDropPos] = useState({ top: 0, right: 0 });
     const triggerRef = useRef(null);
     const dropdownRef = useRef(null);
@@ -64,10 +71,47 @@ const AdminLayout = () => {
 
     const closeSidebar = () => setSidebarOpen(false);
 
+    useEffect(() => {
+        setSidebarOpen(false);
+    }, [location.pathname]);
+
+    useEffect(() => {
+        const isSmallScreen = window.matchMedia('(max-width: 1100px)').matches;
+        if (!isSmallScreen) return undefined;
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = sidebarOpen ? 'hidden' : previousOverflow;
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+        };
+    }, [sidebarOpen]);
+
+    useEffect(() => {
+        const mq = window.matchMedia('(max-width: 1100px)');
+        const onChange = () => setIsCompactScreen(mq.matches);
+        onChange();
+
+        if (mq.addEventListener) {
+            mq.addEventListener('change', onChange);
+            return () => mq.removeEventListener('change', onChange);
+        }
+
+        mq.addListener(onChange);
+        return () => mq.removeListener(onChange);
+    }, []);
+
+    useEffect(() => {
+        try {
+            localStorage.setItem('admin.sidebar.collapsed', isSidebarCollapsed ? '1' : '0');
+        } catch {
+            // ignore storage issues
+        }
+    }, [isSidebarCollapsed]);
+
     return (
         <>
-            <Navbar />
-            <div className="admin-wrapper admin-with-navbar">
+            <div className={`admin-wrapper admin-shell ${isSidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
                 {/* Mobile hamburger */}
                 <button className="admin-hamburger" onClick={() => setSidebarOpen(o => !o)} aria-label="Toggle sidebar">
                     {sidebarOpen ? <X size={22} /> : <Menu size={22} />}
@@ -77,81 +121,79 @@ const AdminLayout = () => {
                 {sidebarOpen && <div className="admin-sidebar-overlay" onClick={closeSidebar} />}
 
                 {/* Sidebar */}
-                <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
+                <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''} ${isSidebarCollapsed ? 'collapsed' : ''}`} aria-hidden={!sidebarOpen}>
                 <div className="admin-sidebar-header">
                     <Car size={24} color="#ff9d00" />
-                    <span>Admin Panel</span>
+                    <span className="admin-sidebar-header-text">Admin Panel</span>
                 </div>
                 <nav className="admin-sidebar-menu">
                     <NavLink to={ADMIN_BASE_PATH} end className={({ isActive }) => `admin-menu-link ${isActive ? 'active' : ''}`} onClick={closeSidebar}>
-                        <BarChart size={18} /> Dashboard
+                        <BarChart size={18} /> <span className="admin-menu-text">Dashboard</span>
                     </NavLink>
                     <NavLink to={`${ADMIN_BASE_PATH}/vehicles`} className={({ isActive }) => `admin-menu-link ${isActive ? 'active' : ''}`} onClick={closeSidebar}>
-                        <Car size={18} /> Vehicles
+                        <Car size={18} /> <span className="admin-menu-text">Vehicles</span>
                     </NavLink>
                     <NavLink to={`${ADMIN_BASE_PATH}/vendors`} className={({ isActive }) => `admin-menu-link ${isActive ? 'active' : ''}`} onClick={closeSidebar}>
-                        <Users size={18} /> Vendors
+                        <Users size={18} /> <span className="admin-menu-text">Vendors</span>
                     </NavLink>
                     <NavLink to={`${ADMIN_BASE_PATH}/cities`} className={({ isActive }) => `admin-menu-link ${isActive ? 'active' : ''}`} onClick={closeSidebar}>
-                        <MapPin size={18} /> Cities
+                        <MapPin size={18} /> <span className="admin-menu-text">Cities</span>
                     </NavLink>
                     <NavLink to={`${ADMIN_BASE_PATH}/bookings`} className={({ isActive }) => `admin-menu-link ${isActive ? 'active' : ''}`} onClick={closeSidebar}>
-                        <CalendarCheck size={18} /> Bookings
+                        <CalendarCheck size={18} /> <span className="admin-menu-text">Bookings</span>
                     </NavLink>
                     <NavLink to={`${ADMIN_BASE_PATH}/leads`} className={({ isActive }) => `admin-menu-link ${isActive ? 'active' : ''}`} onClick={closeSidebar}>
-                        <UserPlus size={18} /> Leads
+                        <UserPlus size={18} /> <span className="admin-menu-text">Vendor Leads</span>
+                    </NavLink>
+                    <NavLink to={`${ADMIN_BASE_PATH}/contactenquiry`} className={({ isActive }) => `admin-menu-link ${isActive ? 'active' : ''}`} onClick={closeSidebar}>
+                        <Mail size={18} /> <span className="admin-menu-text">Contact Enquiry</span>
                     </NavLink>
                     <NavLink to={`${ADMIN_BASE_PATH}/reviews`} className={({ isActive }) => `admin-menu-link ${isActive ? 'active' : ''}`} onClick={closeSidebar}>
-                        <Star size={18} /> Reviews
+                        <Star size={18} /> <span className="admin-menu-text">Reviews</span>
                     </NavLink>
                     <NavLink to={`${ADMIN_BASE_PATH}/blog`} className={({ isActive }) => `admin-menu-link ${isActive ? 'active' : ''}`} onClick={closeSidebar}>
-                        <FileText size={18} /> Blog
+                        <FileText size={18} /> <span className="admin-menu-text">Blog</span>
                     </NavLink>
                     <NavLink to={`${ADMIN_BASE_PATH}/seo`} className={({ isActive }) => `admin-menu-link ${isActive ? 'active' : ''}`} onClick={closeSidebar}>
-                        <Search size={18} /> SEO
+                        <Search size={18} /> <span className="admin-menu-text">SEO</span>
                     </NavLink>
                     <NavLink to={`${ADMIN_BASE_PATH}/settings`} className={({ isActive }) => `admin-menu-link ${isActive ? 'active' : ''}`} onClick={closeSidebar}>
-                        <Settings size={18} /> Settings
+                        <Settings size={18} /> <span className="admin-menu-text">Settings</span>
                     </NavLink>
                     <button onClick={() => { closeSidebar(); handleLogout(); }} className="admin-menu-link" style={{ width: '100%', background: 'transparent', border: 'none', cursor: 'pointer' }}>
-                        <LogOut size={18} /> Logout
+                        <LogOut size={18} /> <span className="admin-menu-text">Logout</span>
                     </button>
                 </nav>
 
-                <div className="admin-sidebar-stats">
-                    <div className="admin-sidebar-stats-title">
-                        <Globe size={16} /> Top Locations
-                    </div>
-                    <div className="admin-stat-item">
-                        <span className="admin-stat-flag">🇮🇳</span>
-                        <div className="admin-stat-info">
-                            <span className="admin-stat-name">Delhi NCR</span>
-                            <span className="admin-stat-bar"><span style={{ width: '85%' }}></span></span>
-                        </div>
-                    </div>
-                    <div className="admin-stat-item">
-                        <span className="admin-stat-flag">🇮🇳</span>
-                        <div className="admin-stat-info">
-                            <span className="admin-stat-name">Mumbai</span>
-                            <span className="admin-stat-bar"><span style={{ width: '65%' }}></span></span>
-                        </div>
-                    </div>
-                    <div className="admin-stat-item">
-                        <span className="admin-stat-flag">🇮🇳</span>
-                        <div className="admin-stat-info">
-                            <span className="admin-stat-name">Goa</span>
-                            <span className="admin-stat-bar"><span style={{ width: '50%' }}></span></span>
-                        </div>
-                    </div>
-                </div>
                 </aside>
 
                 {/* Main Content */}
                 <main className="admin-main">
                 {/* Topbar */}
-                {/* <header className="admin-topbar">
-                    <div className="admin-topbar-title">GsTravalio Admin</div>
+                <header className="admin-topbar">
+                    <div className="admin-topbar-left">
+                        {!isCompactScreen && (
+                            <button
+                                type="button"
+                                className="admin-sidebar-toggle"
+                                onClick={() => setIsSidebarCollapsed((prev) => !prev)}
+                                aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                            >
+                                {isSidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+                            </button>
+                        )}
+                        <div className="admin-topbar-title">GsTravalio Admin</div>
+                    </div>
                     <div className="admin-topbar-profile">
+                        <button
+                            type="button"
+                            className="admin-refresh-btn"
+                            onClick={() => window.location.reload()}
+                            title="Refresh data"
+                            aria-label="Refresh data"
+                        >
+                            <RefreshCw size={16} /> Refresh
+                        </button>
                         <button
                             type="button"
                             className="admin-profile-trigger"
@@ -162,7 +204,7 @@ const AdminLayout = () => {
                             <div className="admin-avatar">{(user?.displayName || user?.email || 'A').charAt(0).toUpperCase()}</div>
                         </button>
                     </div>
-                </header> */}
+                </header>
 
                 {/* Dynamic Page Content */}
                 <section className="admin-content">
@@ -183,7 +225,6 @@ const AdminLayout = () => {
                 </div>,
                 document.body
             )}
-            <Footer />
         </>
     );
 };

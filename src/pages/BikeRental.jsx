@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Bike, Shield, Clock, Zap, MapPin, Star, ArrowRight, Check, Phone, Gauge, Mountain, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
@@ -6,7 +6,7 @@ import Footer from '../components/layout/Footer';
 import Button from '../components/common/Button';
 import VehicleGrid from '../components/common/VehicleGrid';
 import SEO from '../components/common/SEO';
-import { getBikeVehicles } from '../data/vehicleData';
+import { vehicleService } from '../services/vehicleService';
 import useScrollReveal from '../hooks/useScrollReveal';
 import { useAuthBooking } from '../hooks/useAuthBooking';
 import '../components/common/ScrollReveal.css';
@@ -21,8 +21,13 @@ const BikeRental = () => {
     const howRef = useScrollReveal({ threshold: 0.1 });
     const ctaRef = useScrollReveal({ threshold: 0.15 });
     const [openFAQ, setOpenFAQ] = useState(null);
+    const [bikeVehicles, setBikeVehicles] = useState([]);
     const faqs = generateBikeRentalFAQs();
     const { requireAuth } = useAuthBooking();
+
+    useEffect(() => {
+        vehicleService.getByType('bike').then(setBikeVehicles).catch(() => {});
+    }, []);
 
     return (
         <div className="rental-page">
@@ -182,7 +187,7 @@ const BikeRental = () => {
 
             {/* Vehicle Listing */}
             <VehicleGrid
-                vehicles={getBikeVehicles()}
+                vehicles={bikeVehicles}
                 sectionTitle={<>Available <span className="text-saffron">Bikes</span></>}
                 sectionSubtitle="Browse verified bikes and scooters from trusted vendors across India."
             />

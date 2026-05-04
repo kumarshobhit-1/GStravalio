@@ -29,7 +29,7 @@ const Footer = () => {
                         <li><Link to="/bike-rental">Bike Rentals</Link></li>
                         <li><Link to="/chauffeur">Chauffeur Services</Link></li>
                         <li><Link to="/offers">Latest Offers 🔥</Link></li>
-                        <li><Link to="/city/delhi">Top Cities</Link></li>
+                        <li><Link to="/city">Top Cities</Link></li>
                     </ul>
                 </div>
 

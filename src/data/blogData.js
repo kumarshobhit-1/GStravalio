@@ -1,11 +1,13 @@
 export const blogCategories = [
     { slug: 'all', name: 'All' },
+    { slug: 'general', name: 'General' },
     { slug: 'travel-tips', name: 'Travel Tips' },
     { slug: 'guides', name: 'Guides' },
     { slug: 'city-guides', name: 'City Guides' },
     { slug: 'business', name: 'Business' },
     { slug: 'safety', name: 'Safety' },
     { slug: 'news', name: 'News' },
+    { slug: 'other', name: 'Other' },
 ];
 
 export const blogPosts = [

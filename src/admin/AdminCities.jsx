@@ -1,18 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2 } from 'lucide-react';
-import { allCities as initialCities } from '../data/seoData';
+import { cityService } from '../services/cityService';
+import { useToast } from '../components/common/ToastContext';
 
 const AdminCities = () => {
     const [cities, setCities] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
     const [showForm, setShowForm] = useState(false);
-    const [editingSlug, setEditingSlug] = useState(null);
+    const [editingId, setEditingId] = useState(null);
+    const { showToast } = useToast();
 
     const [formData, setFormData] = useState({
-        name: '', slug: '', title: '', description: ''
+        name: '', slug: '', title: '', description: '', status: 'active'
     });
 
     useEffect(() => {
-        setCities(initialCities);
+        cityService.getAll()
+            .then(setCities)
+            .finally(() => setLoading(false));
     }, []);
 
     const handleInputChange = (e) => {
@@ -25,49 +31,74 @@ const AdminCities = () => {
             name: city.name,
             slug: city.slug,
             title: city.title || `Rent Cars & Bikes in ${city.name} | Verified Vendors - GsTravalio`,
-            description: city.description || `Best car and bike rental services in ${city.name}...`
+            description: city.description || `Best car and bike rental services in ${city.name}...`,
+            status: city.status || 'active',
         });
-        setEditingSlug(city.slug);
+        setEditingId(city.id);
         setShowForm(true);
     };
 
-    const handleDelete = (slug) => {
+    const handleDelete = async (id) => {
         if (window.confirm("Are you sure you want to delete this city?")) {
-            setCities(prev => prev.filter(c => c.slug !== slug));
+            await cityService.delete(id);
+            setCities(prev => prev.filter(c => c.id !== id));
+            showToast('City deleted successfully!', 'success');
         }
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        if (editingSlug !== null) {
-            setCities(prev => prev.map(c => c.slug === editingSlug ? { ...c, ...formData } : c));
-        } else {
-            setCities(prev => [...prev, { ...formData }]);
+        const normalizedSlug = formData.slug.trim().toLowerCase().replace(/\s+/g, '-');
+
+        const isDuplicateSlug = cities.some((city) => city.slug === normalizedSlug && city.id !== editingId);
+        if (isDuplicateSlug) {
+            showToast('Slug already exists. Please use a unique slug.', 'error');
+            return;
         }
 
-        setShowForm(false);
-        setEditingSlug(null);
-        setFormData({ name: '', slug: '', title: '', description: '' });
+        setSaving(true);
+        try {
+            const payload = {
+                ...formData,
+                slug: normalizedSlug,
+            };
+
+            if (editingId !== null) {
+                await cityService.update(editingId, payload);
+                setCities(prev => prev.map(c => c.id === editingId ? { ...c, ...payload, id: editingId } : c));
+                showToast('City updated successfully!', 'success');
+            } else {
+                const newCity = await cityService.create(payload);
+                setCities(prev => [newCity, ...prev]);
+                showToast('City added successfully!', 'success');
+            }
+
+            setShowForm(false);
+            setEditingId(null);
+            setFormData({ name: '', slug: '', title: '', description: '', status: 'active' });
+        } finally {
+            setSaving(false);
+        }
     };
 
     const handleCancel = () => {
         setShowForm(false);
-        setEditingSlug(null);
-        setFormData({ name: '', slug: '', title: '', description: '' });
+        setEditingId(null);
+        setFormData({ name: '', slug: '', title: '', description: '', status: 'active' });
     };
 
     return (
         <div>
             <div className="admin-header-actions">
                 <h2>Cities Manager</h2>
-                <button className="admin-btn admin-btn-primary" onClick={() => { setShowForm(true); setEditingSlug(null); }}>
+                <button className="admin-btn admin-btn-primary" onClick={() => { setShowForm(true); setEditingId(null); }}>
                     <Plus size={18} /> Add City
                 </button>
             </div>
 
             {showForm && (
                 <div className="admin-card" style={{ marginBottom: '2rem' }}>
-                    <h3>{editingSlug !== null ? 'Edit City' : 'Add New City'}</h3>
+                    <h3>{editingId !== null ? 'Edit City' : 'Add New City'}</h3>
                     <form className="admin-form" style={{ gridTemplateColumns: '1fr 1fr' }} onSubmit={handleSubmit}>
                         <div className="admin-form-group">
                             <label>City Name</label>
@@ -85,9 +116,16 @@ const AdminCities = () => {
                             <label>SEO Description</label>
                             <textarea name="description" value={formData.description} onChange={handleInputChange} className="admin-input" placeholder="Best car and bike rental services in Pune..."></textarea>
                         </div>
+                        <div className="admin-form-group">
+                            <label>Status</label>
+                            <select name="status" value={formData.status} onChange={handleInputChange} className="admin-input">
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
                         <div className="admin-form-group" style={{ gridColumn: 'span 2' }}>
-                            <button type="submit" className="admin-btn admin-btn-primary" style={{ marginRight: '1rem' }}>
-                                {editingSlug !== null ? 'Update City' : 'Save City'}
+                            <button type="submit" className="admin-btn admin-btn-primary" style={{ marginRight: '1rem' }} disabled={saving}>
+                                {saving ? 'Saving...' : (editingId !== null ? 'Update City' : 'Save City')}
                             </button>
                             <button type="button" className="admin-btn admin-btn-outline" onClick={handleCancel}>Cancel</button>
                         </div>
@@ -95,6 +133,9 @@ const AdminCities = () => {
                 </div>
             )}
 
+            {loading ? (
+                <p style={{ padding: '1rem', color: '#94a3b8' }}>Loading cities...</p>
+            ) : (
             <div className="admin-table-wrapper">
                 <table className="admin-table">
                     <thead>
@@ -102,21 +143,26 @@ const AdminCities = () => {
                             <th>City Name</th>
                             <th>Slug</th>
                             <th>SEO Title</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
+                        {cities.length === 0 && (
+                            <tr><td colSpan={5} style={{ textAlign: 'center', padding: '2rem', color: '#64748b' }}>No cities yet. Add one above.</td></tr>
+                        )}
                         {cities.map((city) => (
-                            <tr key={city.slug}>
+                            <tr key={city.id}>
                                 <td><strong>{city.name}</strong></td>
                                 <td>/{city.slug}</td>
                                 <td style={{ maxWidth: '300px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                     {city.title || `Rent Cars & Bikes in ${city.name} | Verified Vendors - GsTravalio`}
                                 </td>
+                                <td><span className={`badge ${city.status === 'inactive' ? 'cancelled' : 'active'}`}>{city.status || 'active'}</span></td>
                                 <td>
                                     <div className="action-icons">
                                         <button className="icon-btn" onClick={() => handleEdit(city)}><Edit size={16} /></button>
-                                        <button className="icon-btn" onClick={() => handleDelete(city.slug)}><Trash2 size={16} /></button>
+                                        <button className="icon-btn" onClick={() => handleDelete(city.id)}><Trash2 size={16} /></button>
                                     </div>
                                 </td>
                             </tr>
@@ -124,6 +170,7 @@ const AdminCities = () => {
                     </tbody>
                 </table>
             </div>
+            )}
         </div>
     );
 };

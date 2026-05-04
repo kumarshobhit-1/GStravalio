@@ -1,23 +1,29 @@
 import { getReviews } from '../services/reviewService';
 
+const safeApprovedReviews = () => {
+    const rows = getReviews('approved');
+    if (!Array.isArray(rows)) return [];
+    return rows;
+};
+
 /* ─── CITY REVIEWS ───────────────────────────────────────── */
 export function generateCityReviews(cityName) {
     const cn = cityName;
-    const approvedReviews = getReviews('approved').filter(r => r.city && r.city.toLowerCase() === cn.toLowerCase());
+    const approvedReviews = safeApprovedReviews().filter(r => r.city && r.city.toLowerCase() === cn.toLowerCase());
     return approvedReviews;
 }
 
 /* ─── VEHICLE REVIEWS ────────────────────────────────────── */
 export function generateVehicleReviews(vehicleName, cityName) {
     const cn = cityName;
-    const approvedReviews = getReviews('approved').filter(r => r.city && r.city.toLowerCase() === cn.toLowerCase());
+    const approvedReviews = safeApprovedReviews().filter(r => r.city && r.city.toLowerCase() === cn.toLowerCase());
     return approvedReviews;
 }
 
 /* ─── VENDOR REVIEWS ─────────────────────────────────────── */
 export function generateVendorReviews(vendorName, cityName) {
     const cn = cityName;
-    const approvedReviews = getReviews('approved').filter(r => r.city && r.city.toLowerCase() === cn.toLowerCase());
+    const approvedReviews = safeApprovedReviews().filter(r => r.city && r.city.toLowerCase() === cn.toLowerCase());
     return approvedReviews;
 }
 

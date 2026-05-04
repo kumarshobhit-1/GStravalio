@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Car, Bike, UserCheck, Star, MapPin, ArrowRight, ChevronDown } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
@@ -7,8 +7,7 @@ import Button from '../components/common/Button';
 import SEO from '../components/common/SEO';
 import { allCities, buildCarRentalSchema, buildLocalBusinessSchema, buildFAQSchema } from '../data/seoData';
 import { generateCityContent, generateCityFAQs } from '../utils/seoContentGenerator';
-import { generateCityReviews, buildReviewSchema, generateReviewFAQs } from '../utils/reviewGenerator';
-import ReviewSection from '../components/common/ReviewSection';
+import { vehicleService } from '../services/vehicleService';
 import './CityPage.css';
 
 /* ─── City-specific data (services + popularVehicles) ────────── */
@@ -210,36 +209,63 @@ const cityDetails = {
 
 /* ─── Default services (fallback for unknown cities) ─────────── */
 const defaultServices = cityDetails.delhi.services;
-const defaultVehicles = cityDetails.delhi.popularVehicles;
 
 const CityPage = () => {
     const { citySlug } = useParams();
     const [openFAQ, setOpenFAQ] = useState(null);
+    const [cityVehicles, setCityVehicles] = useState([]);
+    const [loadingVehicles, setLoadingVehicles] = useState(true);
 
     /* Resolve city info from seoData + details */
     const formatCityName = (slug) => slug.charAt(0).toUpperCase() + slug.slice(1).toLowerCase();
     const cityMeta = allCities.find(c => c.slug === citySlug);
     const details = cityDetails[citySlug];
 
+    useEffect(() => {
+        let isMounted = true;
+        const targetCityName = cityMeta?.name || formatCityName(citySlug || '');
+
+        setLoadingVehicles(true);
+        vehicleService.getAll()
+            .then((rows) => {
+                if (!isMounted) return;
+                const normalizedCity = String(targetCityName).trim().toLowerCase();
+                const filtered = rows.filter((row) => {
+                    const rowCity = String(row.city || '').trim().toLowerCase();
+                    const rowStatus = String(row.status || 'active').toLowerCase();
+                    return rowCity === normalizedCity && rowStatus === 'active';
+                });
+                setCityVehicles(filtered);
+            })
+            .catch(() => {
+                if (isMounted) setCityVehicles([]);
+            })
+            .finally(() => {
+                if (isMounted) setLoadingVehicles(false);
+            });
+
+        return () => {
+            isMounted = false;
+        };
+    }, [citySlug, cityMeta?.name]);
+
     const city = {
         name: cityMeta?.name || formatCityName(citySlug),
         tagline: cityMeta?.tagline || `Explore ${formatCityName(citySlug)} with Ease`,
         description: `Rent cars, bikes, and chauffeur services in ${cityMeta?.name || formatCityName(citySlug)}. From business travel to weekend getaways, find the perfect ride.`,
         vendors: cityMeta?.vendors || 20,
-        vehicles: cityMeta?.vehicles || 150,
+        vehicles: cityVehicles.length || cityMeta?.vehicles || 150,
         customers: cityMeta?.customers || '4K+',
         services: details?.services || defaultServices,
-        popularVehicles: details?.popularVehicles || defaultVehicles,
+        popularVehicles: cityVehicles.slice(0, 6),
     };
 
     const seoContent = generateCityContent(city.name);
     const faqs = generateCityFAQs(city.name);
-    const cityReviews = generateCityReviews(city.name);
     const jsonLd = [
         buildCarRentalSchema(city.name),
         buildLocalBusinessSchema(city.name),
         buildFAQSchema(faqs),
-        buildReviewSchema(`Car Rental in ${city.name}`, 'CarRental', cityReviews),
     ];
 
     return (
@@ -304,7 +330,15 @@ const CityPage = () => {
                         <p>Most booked vehicles by travellers in this city.</p>
                     </div>
                     <div className="city-popular-grid">
-                        {city.popularVehicles.map((v) => (
+                        {loadingVehicles && (
+                            <p style={{ color: '#64748b', textAlign: 'center', gridColumn: '1 / -1' }}>Loading vehicles...</p>
+                        )}
+                        {!loadingVehicles && city.popularVehicles.length === 0 && (
+                            <p style={{ color: '#64748b', textAlign: 'center', gridColumn: '1 / -1' }}>
+                                No active vehicles available in {city.name} right now.
+                            </p>
+                        )}
+                        {!loadingVehicles && city.popularVehicles.map((v) => (
                             <Link to={`/fleet/${v.id}`} key={v.id} className="city-vehicle-card">
                                 <div className="card-image">
                                     <img
@@ -319,8 +353,8 @@ const CityPage = () => {
                                 <div className="card-body">
                                     <h4>{v.name}</h4>
                                     <div className="card-meta">
-                                        <span className="card-price">{v.price}/day</span>
-                                        <span className="card-rating"><Star size={14} /> {v.rating}</span>
+                                        <span className="card-price">₹{Number(v.price || 0).toLocaleString()}/day</span>
+                                        <span className="card-rating"><Star size={14} /> {Number(v.rating || 4.5).toFixed(1)}</span>
                                     </div>
                                 </div>
                             </Link>
@@ -355,9 +389,6 @@ const CityPage = () => {
                     </div>
                 </div>
             </section>
-
-            {/* Reviews Section */}
-            <ReviewSection reviews={cityReviews} title={<>Customer Reviews in <span className="text-saffron">{city.name}</span></>} />
 
             <section style={{ padding: '3rem 0', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', marginTop: '2rem' }}>
                 <div className="container">

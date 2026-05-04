@@ -3,6 +3,8 @@ import { Star, ChevronDown } from 'lucide-react';
 import { getAggregateRating } from '../../utils/reviewGenerator';
 import ReviewFormModal from './ReviewFormModal';
 import Button from './Button';
+import AuthRequiredCard from './AuthRequiredCard';
+import { useAuth } from '../../context/AuthContext';
 import './ReviewSection.css';
 
 /* ─── Star Rating Display ───────────────────────────────── */
@@ -46,6 +48,7 @@ const TrustBadgesInline = () => (
 const ReviewSection = ({ reviews, title, showTrustBadges = true }) => {
     const [showAll, setShowAll] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const { isAuthenticated } = useAuth();
 
     // Default city fallback logic based on first review or generic
     const defaultCity = reviews && reviews.length > 0 && reviews[0].city ? reviews[0].city : '';
@@ -61,10 +64,24 @@ const ReviewSection = ({ reviews, title, showTrustBadges = true }) => {
 
                 {/* Header */}
                 <div className="review-header">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
-                        <h2 style={{ marginBottom: 0 }}>{title || <>Customer <span className="text-saffron">Reviews</span></>}</h2>
-                        <Button variant="outline" size="sm" onClick={() => setIsModalOpen(true)}>Write a Review</Button>
+                    <div className="review-title-wrap">
+                        <h2 className="review-title">{title || <>Customer <span className="text-saffron">Reviews</span></>}</h2>
+                        {isAuthenticated && (
+                            <div className="review-write-btn-row">
+                                <Button variant="secondary" size="sm" onClick={() => setIsModalOpen(true)}>Write a Review</Button>
+                            </div>
+                        )}
                     </div>
+                    {!isAuthenticated && (
+                        <AuthRequiredCard
+                            className="review-auth-card"
+                            compact
+                            title="Write Reviews After Login"
+                            description="Login to share your review and help other travellers."
+                            ctaLabel="Login to Write Review"
+                            fromPath={window.location.pathname}
+                        />
+                    )}
                     <div className="review-summary">
                         <div className="review-avg-rating">
                             <span className="review-avg-number">{agg.average}</span>

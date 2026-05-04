@@ -1,16 +1,21 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Mail, Phone, MapPin, Clock, Send, CheckCircle, Facebook, Instagram, Twitter, Linkedin, Loader } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import Button from '../components/common/Button';
+import AuthRequiredCard from '../components/common/AuthRequiredCard';
 import SEO from '../components/common/SEO';
 import { useToast } from '../components/common/ToastContext';
 import { submitForm } from '../services/formService';
+import { useAuth } from '../context/AuthContext';
 import useScrollReveal from '../hooks/useScrollReveal';
 import '../components/common/ScrollReveal.css';
 import './Contact.css';
 
 const Contact = () => {
+    const { user } = useAuth();
+    const navigate = useNavigate();
     const { showToast } = useToast();
     const [submitted, setSubmitted] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -20,12 +25,30 @@ const Contact = () => {
         name: '', email: '', phone: '', subject: 'General Inquiry', message: ''
     });
 
+    useEffect(() => {
+        if (!user) return;
+
+        setFormData((prev) => ({
+            ...prev,
+            name: prev.name || user.displayName || '',
+            email: prev.email || user.email || '',
+            phone: prev.phone || user.phoneNumber || '',
+        }));
+    }, [user]);
+
     const handleChange = (e) => {
         setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (!user) {
+            showToast('Please login to contact support.', 'error');
+            navigate('/login', { state: { from: '/contact' } });
+            return;
+        }
+
         setLoading(true);
         try {
             const result = await submitForm('contacts', formData);
@@ -67,12 +90,31 @@ const Contact = () => {
                             <div className="success-icon"><CheckCircle size={32} /></div>
                             <h3>Message Sent!</h3>
                             <p>Thank you for reaching out. Our team will get back to you within 24 hours.</p>
-                            <Button variant="secondary" onClick={() => { setSubmitted(false); setFormData({ name: '', email: '', phone: '', subject: 'General Inquiry', message: '' }); }}>Send Another Message</Button>
+                            <Button variant="secondary" onClick={() => {
+                                setSubmitted(false);
+                                setFormData({
+                                    name: user?.displayName || '',
+                                    email: user?.email || '',
+                                    phone: user?.phoneNumber || '',
+                                    subject: 'General Inquiry',
+                                    message: '',
+                                });
+                            }}>
+                                Send Another Message
+                            </Button>
                         </div>
                     ) : (
                         <>
                             <h2>Send us a <span className="text-saffron">Message</span></h2>
                             <p>Fill out the form below and we'll respond as soon as possible.</p>
+                            {!user ? (
+                                <AuthRequiredCard
+                                    title="Login Required for Contact Form"
+                                    description="Please login to fill and submit your message to our support team."
+                                    fromPath="/contact"
+                                    ctaLabel="Login to Contact"
+                                />
+                            ) : (
                             <form className="contact-form" onSubmit={handleSubmit}>
                                 <div className="form-row">
                                     <div className="form-field">
@@ -113,6 +155,7 @@ const Contact = () => {
                                     )}
                                 </Button>
                             </form>
+                            )}
                         </>
                     )}
                 </div>

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MapPin, Calendar, Car, Bike, UserCheck, User, Phone, Mail, Loader, CheckCircle, Send } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import Button from '../common/Button';
+import AuthRequiredCard from '../common/AuthRequiredCard';
 import { useToast } from '../common/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { submitForm } from '../../services/formService';
@@ -17,6 +18,8 @@ const Hero = () => {
     const [vehicleType, setVehicleType] = useState('Car');
     const [loading, setLoading] = useState(false);
     const [submitted, setSubmitted] = useState(false);
+    const [isFormOpen, setIsFormOpen] = useState(false);
+    const bookingFormRef = useRef(null);
     const [formData, setFormData] = useState({
         name: '',
         phone: '',
@@ -26,16 +29,45 @@ const Hero = () => {
         pickupDate: '',
         dropDate: '',
     });
+    const today = new Date().toISOString().split('T')[0];
+
+    useEffect(() => {
+        if (!user) return;
+
+        setFormData((prev) => ({
+            ...prev,
+            name: prev.name || user.displayName || '',
+            phone: prev.phone || user.phoneNumber || '',
+            email: prev.email || user.email || '',
+        }));
+    }, [user]);
 
 
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
+        setFormData((prev) => {
+            const next = { ...prev, [name]: value };
+            // If pickup moves ahead of selected drop, clear drop to avoid invalid range.
+            if (name === 'pickupDate' && next.dropDate && next.dropDate < value) {
+                next.dropDate = '';
+            }
+            return next;
+        });
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (formData.pickupDate < today) {
+            showToast('Pickup date cannot be in the past.', 'error');
+            return;
+        }
+        if (formData.dropDate < formData.pickupDate) {
+            showToast('Drop date cannot be before pickup date.', 'error');
+            return;
+        }
+
         if (!user) {
             showToast('Please login to book a vehicle', 'error');
             navigate('/login', { state: { from: '/#booking' } });
@@ -68,7 +100,28 @@ const Hero = () => {
 
     const handleReset = () => {
         setSubmitted(false);
-        setFormData({ name: '', phone: '', email: '', city: '', deliveryLocation: '', pickupDate: '', dropDate: '' });
+        setFormData({
+            name: user?.displayName || '',
+            phone: user?.phoneNumber || '',
+            email: user?.email || '',
+            city: '',
+            deliveryLocation: '',
+            pickupDate: '',
+            dropDate: '',
+        });
+    };
+
+    const openBookingForm = () => {
+        if (!user) {
+            showToast('Please login to book a vehicle', 'error');
+            navigate('/login', { state: { from: '/#booking' } });
+            return;
+        }
+
+        setIsFormOpen(true);
+        requestAnimationFrame(() => {
+            bookingFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
     };
 
     return (
@@ -79,24 +132,50 @@ const Hero = () => {
                     <h1>India's Smart Car & Bike <span className="text-saffron">Rental Marketplace</span></h1>
                     <p>Book Anywhere in India. Travel Without Limits. Verified Vendors, Best Prices.</p>
                     <div className="hero-ctas">
-                        <a href="#booking">
-                            <Button variant="saffron" size="lg">Rent Now</Button>
-                        </a>
+                        <Button type="button" variant="saffron" size="lg" onClick={openBookingForm}>Rent Now</Button>
                         <Link to="/become-vendor">
                             <Button variant="outline-white" size="lg">Become a Vendor</Button>
                         </Link>
                     </div>
                 </div>
 
-                <form className="booking-engine" id="booking" onSubmit={handleSubmit}>
-                    {submitted ? (
+                <form className="booking-engine" id="booking" onSubmit={handleSubmit} ref={bookingFormRef}>
+                    {!user ? (
+                        <div className="booking-engine-collapsed">
+                            <h3>Need a quick booking?</h3>
+                            <p>Login once to unlock instant booking requests across all pages.</p>
+                            <AuthRequiredCard
+                                title="Login Required for Booking"
+                                description="Please login to submit booking requests from GsTravalio."
+                                ctaLabel="Login to Book"
+                                fromPath="/#booking"
+                            />
+                            <div className="booking-collapsed-actions" style={{ marginTop: '0.9rem' }}>
+                                <Link to="/car-rental" className="booking-collapsed-link">Browse Fleet First</Link>
+                            </div>
+                        </div>
+                    ) : !isFormOpen ? (
+                        <div className="booking-engine-collapsed">
+                            <h3>Need a quick booking?</h3>
+                            <p>Share your trip details in 30 seconds and our team will connect with you.</p>
+                            <div className="booking-collapsed-actions">
+                                <Button type="button" variant="saffron" onClick={openBookingForm}>
+                                    Open Request Form
+                                </Button>
+                                <Link to="/car-rental" className="booking-collapsed-link">Browse Fleet First</Link>
+                            </div>
+                        </div>
+                    ) : submitted ? (
                         <div className="engine-form booking-success-view">
                             <div className="success-icon-hero">
                                 <CheckCircle size={56} />
                             </div>
                             <h2>Thank You!</h2>
                             <p>Your booking request has been received. Our team will contact you shortly.</p>
-                            <Button variant="saffron" onClick={handleReset}>Book Another Vehicle</Button>
+                            <div className="success-action-group">
+                                <Button variant="saffron" onClick={handleReset}>Book Another Vehicle</Button>
+                                <Button type="button" variant="secondary" onClick={() => setIsFormOpen(false)}>Close</Button>
+                            </div>
                         </div>
                     ) : (
                         <>
@@ -136,7 +215,7 @@ const Hero = () => {
                                     </div>
                                     <div className="form-group form-full-width">
                                         <label><Mail size={16} /> Email Address</label>
-                                        <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="you@example.com" />
+                                        <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="you@example.com" required />
                                     </div>
 
                                     <div className="form-group">
@@ -163,21 +242,26 @@ const Hero = () => {
 
                                     <div className="form-group">
                                         <label><Calendar size={16} /> Pickup Date</label>
-                                        <input type="date" name="pickupDate" value={formData.pickupDate} onChange={handleChange} required />
+                                        <input type="date" name="pickupDate" min={today} value={formData.pickupDate} onChange={handleChange} required />
                                     </div>
                                     <div className="form-group">
                                         <label><Calendar size={16} /> Drop Date</label>
-                                        <input type="date" name="dropDate" value={formData.dropDate} onChange={handleChange} required />
+                                        <input type="date" name="dropDate" min={formData.pickupDate || today} value={formData.dropDate} onChange={handleChange} required />
                                     </div>
                                 </div>
 
-                                <Button variant="saffron" className="search-btn" type="submit" disabled={loading}>
-                                    {loading ? (
-                                        <><Loader size={20} style={{ animation: 'spin 1s linear infinite' }} /> Submitting...</>
-                                    ) : (
-                                        <><Send size={20} /> Request Booking</>
-                                    )}
-                                </Button>
+                                <div className="engine-action-group">
+                                    <Button variant="saffron" className="search-btn" type="submit" disabled={loading}>
+                                        {loading ? (
+                                            <><Loader size={20} style={{ animation: 'spin 1s linear infinite' }} /> Submitting...</>
+                                        ) : (
+                                            <><Send size={20} /> Request Booking</>
+                                        )}
+                                    </Button>
+                                    <Button type="button" variant="secondary" className="search-btn" onClick={() => setIsFormOpen(false)}>
+                                        Hide Form
+                                    </Button>
+                                </div>
                             </div>
                         </>
                     )}

@@ -37,6 +37,20 @@
     margin-bottom: 2.5rem;
 }
 
+.review-title-wrap {
+    margin-bottom: 1rem;
+}
+
+.review-title {
+    margin-bottom: 0;
+}
+
+.review-write-btn-row {
+    margin-top: 0.85rem;
+    display: flex;
+    justify-content: center;
+}
+
 .review-header h2 {
     font-size: 1.8rem;
     font-weight: 800;

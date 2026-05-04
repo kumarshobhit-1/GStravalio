@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
     Calendar, MapPin, User, Mail, Phone, CreditCard, ChevronRight,
@@ -8,12 +8,13 @@ import {
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import { useBooking } from '../context/BookingContext';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/common/ToastContext';
-import { submitForm } from '../services/formService';
+import { bookingService } from '../services/bookingService';
 import SEO from '../components/common/SEO';
 import './BookingPage.css';
 
-import { vehicleData } from '../data/vehicleData';
+import { vehicleService } from '../services/vehicleService';
 
 /* ─── Add-ons ─────────────────────────────────────────────────────────── */
 const ADDONS = [
@@ -46,10 +47,22 @@ function genBookingId() {
 const BookingPage = () => {
     const { vehicleId } = useParams();
     const navigate = useNavigate();
+    const { user } = useAuth();
     const { showToast } = useToast();
     const { booking, dispatch } = useBooking();
 
-    const vehicle = useMemo(() => vehicleData.find(v => v.id === parseInt(vehicleId)), [vehicleId]);
+    const [vehicle, setVehicle] = useState(null);
+
+    useEffect(() => {
+        vehicleService.getById(vehicleId).then(v => {
+            if (!v) {
+                showToast('Vehicle not found. Redirecting to fleet.', 'error');
+                navigate('/car-rental');
+            } else {
+                setVehicle(v);
+            }
+        });
+    }, [vehicleId]);
 
     const [step, setStep] = useState(1);
     const [loading, setLoading] = useState(false);
@@ -73,13 +86,16 @@ const BookingPage = () => {
 
     const [selectedAddOns, setSelectedAddOns] = useState(booking.addOns || []);
 
-    /* redirect if invalid vehicle */
     useEffect(() => {
-        if (!vehicle) {
-            showToast('Vehicle not found. Redirecting to fleet.', 'error');
-            navigate('/car-rental');
-        }
-    }, [vehicle, navigate, showToast]);
+        if (!user) return;
+
+        setPersonal((prev) => ({
+            ...prev,
+            name: prev.name || user.displayName || '',
+            phone: prev.phone || user.phoneNumber || '',
+            email: prev.email || user.email || '',
+        }));
+    }, [user]);
 
     /* ── Pricing calculation ────────────────────────────────────────────── */
     const days = daysBetween(trip.pickupDate, trip.dropDate);
@@ -139,9 +155,10 @@ const BookingPage = () => {
         setLoading(true);
         try {
             const bid = genBookingId();
-            const result = await submitForm('bookings', {
+            const result = await bookingService.create({
                 bookingId: bid,
-                vehicleName: vehicle.name,
+                vehicle: vehicle.name,
+                vehicleId: vehicle.id,
                 vehicleType: vehicle.type,
                 vehicleCity: vehicle.city,
                 pricePerDay: vehicle.price,
@@ -161,13 +178,9 @@ const BookingPage = () => {
                 email: personal.email,
                 idProof: personal.idProof,
             });
-            if (result.success) {
-                dispatch({ type: 'SET_BOOKING_ID', payload: bid });
-                setStep(4);
-                showToast('Booking confirmed! We will contact you shortly.', 'success');
-            } else {
-                showToast(result.message || 'Submission failed. Try again.', 'error');
-            }
+            dispatch({ type: 'SET_BOOKING_ID', payload: result?.bookingId || bid });
+            setStep(4);
+            showToast('Booking confirmed! We will contact you shortly.', 'success');
         } catch {
             showToast('Something went wrong. Please try again.', 'error');
         } finally {

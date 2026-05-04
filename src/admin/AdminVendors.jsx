@@ -1,23 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2 } from 'lucide-react';
-
-const defaultVendors = [
-    { id: 1, name: 'Delhi Car Rentals', phone: '+91 9876543210', city: 'Delhi', status: 'active' },
-    { id: 2, name: 'Mumbai Riders', phone: '+91 8765432109', city: 'Mumbai', status: 'active' },
-    { id: 3, name: 'Goa Bikes Co', phone: '+91 7654321098', city: 'Goa', status: 'pending' },
-];
+import { vendorService } from '../services/vendorService';
+import { useToast } from '../components/common/ToastContext';
 
 const AdminVendors = () => {
     const [vendors, setVendors] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
     const [showForm, setShowForm] = useState(false);
     const [editingId, setEditingId] = useState(null);
+    const { showToast } = useToast();
 
     const [formData, setFormData] = useState({
         name: '', phone: '', city: '', status: 'active'
     });
 
     useEffect(() => {
-        setVendors(defaultVendors);
+        vendorService.getVendors()
+            .then(setVendors)
+            .finally(() => setLoading(false));
     }, []);
 
     const handleInputChange = (e) => {
@@ -36,27 +37,34 @@ const AdminVendors = () => {
         setShowForm(true);
     };
 
-    const handleDelete = (id) => {
+    const handleDelete = async (id) => {
         if (window.confirm("Are you sure you want to delete this vendor?")) {
+            await vendorService.deleteVendor(id);
             setVendors(prev => prev.filter(v => v.id !== id));
+            showToast('Vendor deleted successfully!', 'success');
         }
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        if (editingId !== null) {
-            setVendors(prev => prev.map(v => v.id === editingId ? { ...v, ...formData, id: editingId } : v));
-        } else {
-            const newVendor = {
-                ...formData,
-                id: Date.now()
-            };
-            setVendors(prev => [newVendor, ...prev]);
-        }
+        setSaving(true);
+        try {
+            if (editingId !== null) {
+                await vendorService.updateVendor(editingId, formData);
+                setVendors(prev => prev.map(v => v.id === editingId ? { ...v, ...formData, id: editingId } : v));
+                showToast('Vendor updated successfully!', 'success');
+            } else {
+                const newVendor = await vendorService.createVendor(formData);
+                setVendors(prev => [newVendor, ...prev]);
+                showToast('Vendor added successfully!', 'success');
+            }
 
-        setShowForm(false);
-        setEditingId(null);
-        setFormData({ name: '', phone: '', city: '', status: 'active' });
+            setShowForm(false);
+            setEditingId(null);
+            setFormData({ name: '', phone: '', city: '', status: 'active' });
+        } finally {
+            setSaving(false);
+        }
     };
 
     const handleCancel = () => {
@@ -108,6 +116,9 @@ const AdminVendors = () => {
                 </div>
             )}
 
+            {loading ? (
+                <p style={{ padding: '1rem', color: '#94a3b8' }}>Loading vendors...</p>
+            ) : (
             <div className="admin-table-wrapper">
                 <table className="admin-table">
                     <thead>
@@ -121,9 +132,12 @@ const AdminVendors = () => {
                         </tr>
                     </thead>
                     <tbody>
+                        {vendors.length === 0 && (
+                            <tr><td colSpan={6} style={{ textAlign: 'center', padding: '2rem', color: '#64748b' }}>No vendors yet. Add one above.</td></tr>
+                        )}
                         {vendors.map((v) => (
                             <tr key={v.id}>
-                                <td>#{v.id}</td>
+                                <td>#{String(v.id).slice(0, 8)}</td>
                                 <td><strong>{v.name}</strong></td>
                                 <td>{v.phone}</td>
                                 <td>{v.city}</td>
@@ -141,6 +155,7 @@ const AdminVendors = () => {
                     </tbody>
                 </table>
             </div>
+            )}
         </div>
     );
 };

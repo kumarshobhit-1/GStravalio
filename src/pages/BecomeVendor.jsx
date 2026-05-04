@@ -1,13 +1,18 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import Button from '../components/common/Button';
+import AuthRequiredCard from '../components/common/AuthRequiredCard';
 import SEO from '../components/common/SEO';
 import { useToast } from '../components/common/ToastContext';
+import { useAuth } from '../context/AuthContext';
 import { submitForm } from '../services/formService';
 import { CheckCircle, ArrowRight, Shield, TrendingUp, Globe, Loader } from 'lucide-react';
 
 const BecomeVendor = () => {
+    const { user } = useAuth();
+    const navigate = useNavigate();
     const { showToast } = useToast();
     const [formData, setFormData] = useState({
         businessName: '',
@@ -22,8 +27,27 @@ const BecomeVendor = () => {
     const [submitted, setSubmitted] = useState(false);
     const [loading, setLoading] = useState(false);
 
+    useEffect(() => {
+        if (!user) return;
+
+        setFormData((prev) => ({
+            ...prev,
+            businessName: prev.businessName || user.displayName || '',
+            contactPerson: prev.contactPerson || user.displayName || '',
+            email: prev.email || user.email || '',
+            phone: prev.phone || user.phoneNumber || '',
+        }));
+    }, [user]);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (!user) {
+            showToast('Please login to register as a vendor.', 'error');
+            navigate('/login', { state: { from: '/become-vendor' } });
+            return;
+        }
+
         setLoading(true);
         try {
             const result = await submitForm('vendors', formData);
@@ -147,6 +171,14 @@ const BecomeVendor = () => {
                         <h3>Registration Form</h3>
                         <p style={{ marginBottom: '2rem', color: '#666' }}>Fill out the details below to start your journey.</p>
 
+                        {!user ? (
+                            <AuthRequiredCard
+                                title="Login Required for Vendor Registration"
+                                description="Please login first to register your business as a verified vendor on GsTravalio."
+                                ctaLabel="Login to Register"
+                                fromPath="/become-vendor"
+                            />
+                        ) : (
                         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                             <div className="form-group">
                                 <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>Business/Name</label>
@@ -245,6 +277,7 @@ const BecomeVendor = () => {
                                 By registering, you agree to our <a href="/vendor-agreement" className="text-primary">Vendor Agreement</a>.
                             </p>
                         </form>
+                        )}
                     </div>
                 </div>
             </section>

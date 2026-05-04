@@ -1,47 +1,44 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, ArrowRight, Search, Filter } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import Button from '../components/common/Button';
 import SEO from '../components/common/SEO';
 import { useToast } from '../components/common/ToastContext';
-import { blogCategories, getFeaturedPosts, getAllBlogPosts } from '../data/blogData';
+import { blogService } from '../services/blogService';
+import { blogCategories } from '../data/blogData';
 import './Blog.css';
 
 const POSTS_PER_PAGE = 9;
 
 const Blog = () => {
-    const [searchParams] = useSearchParams();
-    const categoryFromUrl = searchParams.get('category');
-    const [activeCategory, setActiveCategory] = useState(categoryFromUrl || 'All');
+    const [activeCategory, setActiveCategory] = useState('All');
     const [searchQuery, setSearchQuery] = useState('');
     const [email, setEmail] = useState('');
     const [visibleCount, setVisibleCount] = useState(POSTS_PER_PAGE);
+    const [allPosts, setAllPosts] = useState([]);
     const { showToast } = useToast();
+
+    // Load posts from Firestore
+    useEffect(() => {
+        blogService.getAll().then(setAllPosts).catch(() => {});
+    }, []);
 
     // Reset visible count when category or search changes
     useEffect(() => {
         setVisibleCount(POSTS_PER_PAGE);
     }, [activeCategory, searchQuery]);
 
-    // Sync URL category
-    useEffect(() => {
-        if (categoryFromUrl && blogCategories.some(c => c.name === categoryFromUrl)) {
-            setActiveCategory(categoryFromUrl);
-        }
-    }, [categoryFromUrl]);
-
-    const allPosts = getAllBlogPosts();
     const filtered = allPosts.filter(p => {
         const matchesCat = activeCategory === 'All' || p.category === activeCategory;
-        const matchesSearch = !searchQuery || p.title.toLowerCase().includes(searchQuery.toLowerCase()) || p.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesSearch = !searchQuery || p.title.toLowerCase().includes(searchQuery.toLowerCase()) || (p.excerpt || '').toLowerCase().includes(searchQuery.toLowerCase());
         return matchesCat && matchesSearch;
     });
 
     const visiblePosts = filtered.slice(0, visibleCount);
     const hasMore = visibleCount < filtered.length;
-    const featured = getFeaturedPosts();
+    const featured = allPosts.filter(p => p.featured);
 
     const handleNewsletterSubscribe = () => {
         if (!email.trim()) {
@@ -123,7 +120,11 @@ const Blog = () => {
                                     <Link key={post.id} to={`/blog/${post.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
                                         <article className="blog-card featured-card">
                                             <div className="blog-card-image">
-                                                <span className="blog-emoji">{post.emoji}</span>
+                                                {post.image ? (
+                                                    <img src={post.image} alt={post.title} className="blog-card-cover" loading="lazy" />
+                                                ) : (
+                                                    <span className="blog-emoji">{post.emoji || '📰'}</span>
+                                                )}
                                                 <span className="blog-card-category">{post.category}</span>
                                                 <span className="featured-badge">⭐ Featured</span>
                                             </div>
@@ -160,7 +161,11 @@ const Blog = () => {
                                     <Link key={post.id} to={`/blog/${post.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
                                         <article className="blog-card">
                                             <div className="blog-card-image">
-                                                <span className="blog-emoji">{post.emoji}</span>
+                                                {post.image ? (
+                                                    <img src={post.image} alt={post.title} className="blog-card-cover" loading="lazy" />
+                                                ) : (
+                                                    <span className="blog-emoji">{post.emoji || '📰'}</span>
+                                                )}
                                                 <span className="blog-card-category">{post.category}</span>
                                             </div>
                                             <div className="blog-card-body">
